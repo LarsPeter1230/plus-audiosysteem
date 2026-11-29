@@ -1,4 +1,6 @@
-<script src="brands.js?v=6"></script><script src="mock.js?v=6"></script>
+<meta charset="utf-8">
+<script src="brands.js?v=7"></script>
+<script src="mock.js?v=7"></script>
 
 <title>PLUS Audiosysteem</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -377,9 +379,38 @@ a,button{-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
+/* Tablet staand (o.a. Zebra CC6000 10" aan de servicebalie, ±800×1280):
+   grotere tegels, tekst en aanraakknoppen, en de volle breedte/hoogte benutten */
+@media (min-width:700px) and (max-width:1100px) and (orientation:portrait){
+  body{font-size:16.5px}
+  .wrap{padding:16px}
+  .card{width:100%}
+  .tabs a{min-height:48px;padding:12px 18px;font-size:15px}
+  .pill,.topright a,.topright button{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  label:has(#ttsOutro) + div .btn{min-height:64px;font-size:18px;padding:0 30px}
+  h1{font-size:28px}
+  .card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .card-grid .card-item{padding:22px;display:flex;flex-direction:column;justify-content:space-between;min-height:250px}
+  .card-grid .card-item .material-symbols-outlined{font-size:84px!important}
+  .card-grid .card-item > div[style*="font-weight:700"]{font-size:19px;line-height:1.3}
+  .card-grid .card-item .btn{min-height:64px;font-size:18px}
+  .card-grid .preset-tile-icon{min-height:220px;justify-content:center}
+  .card-grid .preset-tile-icon > div[style*="font-size:12px"]{font-size:16px!important}
+  .btn,.btn-sm{min-height:52px}
+  .input,select{min-height:56px;font-size:17px}
+  #ttsText{min-height:240px;font-size:20px;line-height:1.45}
+  .row .col[style*="max-width:680px"]{max-width:none!important}
+  #ttsPreroll,#ttsOutro{width:26px;height:26px;accent-color:var(--red)}
+  label:has(#ttsPreroll),label:has(#ttsOutro){font-size:17px!important;min-height:44px}
+  .vol-wrap{max-width:none!important}
+  .vol-card,.pr-chan,.pr-now,.sp-player,.sp-explicit,[data-panel="spotify"] .sp-brandbar,[data-panel="spotify"] .vol-card{max-width:none!important}
+  .np-card{width:min(560px,94vw);padding:36px 30px}
+  .np-name{font-size:30px}
+  .np-stop{min-height:76px;font-size:22px}
+}
 </style>
 
-<style id="brandvars">:root{--red:#80bd1d;--red-dark:#6aa018;--red-glow:rgba(128,189,29,0.30);--gold:#227647;--gold-dim:rgba(34,118,71,0.12);--green-dark:#115013;--btn-radius:24px 24px 24px 4px;--on-primary:#ffffff;--accent-soft:#eaf4d8;}.chip:has(input:checked){background:#eaf4d8}.pr-lockup img{height:.9em;width:auto;display:block}</style>
+<style id="brandvars">:root{--red:#80bd1d;--red-dark:#6aa018;--red-glow:rgba(128,189,29,0.30);--gold:#227647;--gold-dim:rgba(34,118,71,0.12);--green-dark:#115013;--btn-radius:24px 24px 24px 4px;--on-primary:#ffffff;--accent-soft:#eaf4d8;}.chip:has(input:checked){background:#eaf4d8}.pr-lockup img{height:.9em;width:auto;display:block}body{background:#80bd1d url(static/plus_bg.jpg) center center/cover no-repeat fixed}.card{box-shadow:0 20px 55px rgba(0,0,0,.22)}@media(max-width:720px){body{background-attachment:scroll}.wrap{padding:0}.card{width:100%;border-radius:22px 22px 0 0;margin-top:14px}}</style>
 <div class="wrap"><div class="card">
   <div class="topbar">
     <div class="topbar-logo">
@@ -399,7 +430,7 @@ a,button{-webkit-tap-highlight-color:transparent}
     </div>
     <div class="topright">
       
-        <span class="pill pill-user" onclick="openUserMenu()" style="cursor:pointer" title="Mijn profiel">Beheerder (demo)</span>
+        <span class="pill pill-user" onclick="openUserMenu()" style="cursor:pointer" title="Mijn profiel">Demo beheerder</span>
         <a class="pill" href="login.html">Uitloggen</a>
       
     </div>
@@ -419,7 +450,7 @@ a,button{-webkit-tap-highlight-color:transparent}
     
     
     <a href="#"><span class="mi">account_circle</span> Mijn profiel</a>
-    <a href="login.html" style="border-color:#f1b7b0;color:#c62828"><span class="mi">logout</span> Uitloggen (Beheerder (demo))</a>
+    <a href="login.html" style="border-color:#f1b7b0;color:#c62828"><span class="mi">logout</span> Uitloggen (Demo beheerder)</a>
     
   </div>
   <div class="card-body">
@@ -474,7 +505,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 
   <div style="margin-bottom:10px">
     <div class="label">Stem</div>
-    <select class="input" id="ttsVoice"><optgroup label="Edge TTS (Microsoft)"><option value="nl-NL-MaartenNeural">Maarten (man, NL)</option><option value="nl-NL-ColetteNeural">Colette (vrouw, NL)</option><option value="nl-BE-ArnaudNeural">Arnaud (man, BE)</option><option value="nl-BE-DenaNeural">Dena (vrouw, BE)</option></optgroup></select>
+    <select class="input" id="ttsVoice"><optgroup label="Edge TTS (Microsoft)"><option value="en-US-EmmaMultilingualNeural">Emma (vrouw, meertalig)</option><option value="nl-NL-MaartenNeural">Maarten (man, NL)</option><option value="nl-NL-ColetteNeural">Colette (vrouw, NL)</option></optgroup></select>
   </div>
   <input type="hidden" id="ttsRate" value="165">
 
@@ -483,8 +514,8 @@ a,button{-webkit-tap-highlight-color:transparent}
     Preroll afspelen
   </label>
   <label style="display:flex;align-items:center;gap:8px;margin-bottom:16px;font-size:14px">
-    <input type="checkbox" id="ttsOutro"  disabled>
-    Outro afspelen <span class="help">(geen outro geüpload)</span>
+    <input type="checkbox" id="ttsOutro"  >
+    Outro afspelen
   </label>
 
   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
@@ -522,7 +553,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 
 <script>
 const TTS_BLOCKED = ["kut", "kutwijf", "kutkop", "kutzak", "kutzooi", "klootzak", "klootviool", "lul", "lulhannes", "lullo", "lulkoek", "eikel", "hoer", "hoerenjong", "hoerenzoon", "stoephoer", "straathoer", "temeier", "sloerie", "snol", "slet", "del", "kanker", "kankerlijer", "kankerhoer", "kankermongool", "kankerzooi", "kankerkop", "kankerhond", "kankeren", "tering", "teringlijer", "teringhoer", "teringzooi", "tyfus", "tyfuslijer", "tyfushoer", "tyfuszooi", "pleuris", "pleuriszooi", "godverdomme", "verdomme", "gvd", "godskolere", "klerelijer", "klerezooi", "klerezut", "kolere", "sodemieter", "mieter", "flikker", "mietje", "debiel", "imbeciel", "mongool", "mongolen", "spast", "spasticus", "achterlijk", "idioot", "randdebiel", "trut", "kreng", "rotzak", "rotkop", "schoft", "hufter", "smeerlap", "viezerik", "gluiperd", "etterbak", "etter", "sufferd", "mafkees", "uitschot", "tuig", "schorem", "schijt", "schijtlijer", "neuken", "neuk", "optyfen", "shit", "fuck", "fucking", "fucker", "motherfucker", "bitch", "asshole", "bastard", "dickhead"];
-const TTS_SHOW_POPUP = false;
+const TTS_SHOW_POPUP = true;
 let _ttsToken=null,_pollTimer=null,_wasBlocked=false;
 let _ttsNpActive=false,_ttsNpSeen=false,_ttsNpTimer=null,_ttsEs=null;
 function _norm(t){
@@ -659,7 +690,7 @@ function savePreset(){
 window.addEventListener('load',()=>{if(typeof ensureLock==="function")ensureLock('tts'); checkBlocked();});
 </script>
   </div>
-  <div class="footer"><a href="#" class="ver-link" onclick="openChangelog();return false" title="Bekijk de changelog">v7.8.2</a> &middot; Beheerder (demo) &middot; PLUS Demo Audiosysteem</div>
+  <div class="footer"><a href="#" class="ver-link" onclick="openChangelog();return false" title="Bekijk de changelog">v7.17.0</a> &middot; Demo beheerder &middot; PLUS Audiosysteem</div>
 </div></div>
 
 <div id="mb" class="modal-backdrop" onclick="mbBackdropClick(event)">
@@ -676,8 +707,8 @@ window.addEventListener('load',()=>{if(typeof ensureLock==="function")ensureLock
 <div id="userMenu" class="modal-backdrop" onclick="if(event.target===this)closeUserMenu()">
   <div class="modal" style="max-width:400px;text-align:center">
     <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:18px">
-      <div style="width:74px;height:74px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800">B</div>
-      <div style="font-size:18px;font-weight:800;color:var(--green-dark)">Beheerder (demo)</div>
+      <div style="width:74px;height:74px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800">D</div>
+      <div style="font-size:18px;font-weight:800;color:var(--green-dark)">Demo beheerder</div>
       
       <div><span class="rbadge rbadge-admin">admin</span> <span class="sbadge sbadge-local">local</span></div>
     </div>

@@ -11,7 +11,7 @@
   function playPresetAudio(n){ try{ var a=new Audio(n+".mp3"); a.play().catch(function(){}); }catch(e){} }
   function bodyText(opts){ try{ var b=opts&&opts.body; if(!b) return ""; var o=JSON.parse(b); return o.text||o.tekst||""; }catch(e){ return ""; } }
 
-  // ── Echte Edge-TTS (Microsoft neural voices) via WebSocket; valt terug op de browserstem ──
+  // \u2500\u2500 Echte Edge-TTS (Microsoft neural voices) via WebSocket; valt terug op de browserstem \u2500\u2500
   function playAudio(src){ return new Promise(function(res){ try{ var a=new Audio(src); a.onended=res; a.onerror=res; a.play().catch(res); }catch(e){ res(); } }); }
   function browserSpeakP(text){ return new Promise(function(res){ try{ if(!window.speechSynthesis||!text){res();return;} window.speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(text); u.lang="nl-NL"; var v=(window.speechSynthesis.getVoices()||[]).filter(function(x){return /nl/i.test(x.lang);})[0]; if(v) u.voice=v; u.onend=res; u.onerror=res; window.speechSynthesis.speak(u); }catch(e){ res(); } }); }
   async function msGec(){ var ticks=Math.floor((Date.now()/1000+11644473600)/300)*300*10000000; var buf=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ticks+"6A5AA1D4EAFF4E9FB37E23D68491D6F4")); return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,"0");}).join("").toUpperCase(); }
@@ -23,7 +23,7 @@
       var done=false, to=setTimeout(function(){ if(!done){done=true;try{ws.close();}catch(e){}rej("timeout");} },9000);
       ws.onopen=function(){
         ws.send("Content-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n"+JSON.stringify({context:{synthesis:{audio:{metadataoptions:{sentenceBoundaryEnabled:"false",wordBoundaryEnabled:"false"},outputFormat:"audio-24khz-48kbitrate-mono-mp3"}}}}));
-        var ssml="<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='nl-NL'><voice name='"+(voice||"nl-NL-MaartenNeural")+"'>"+String(text).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</voice></speak>";
+        var ssml="<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='nl-NL'><voice name='"+(voice||"en-US-EmmaMultilingualNeural")+"'>"+String(text).replace(/&/g,"&amp;").replace(/</g,"&lt;")+"</voice></speak>";
         ws.send("X-RequestId:"+id+"\r\nContent-Type:application/ssml+xml\r\nPath:ssml\r\n\r\n"+ssml);
       };
       ws.onmessage=function(ev){
@@ -36,10 +36,37 @@
   function speakOnce(text,voice){ return edgeTTS(text,voice).then(function(u){ return playAudio(u); }).catch(function(){ return browserSpeakP(text); }); }
   function speakChain(text,voice,pre,post){ if(!text) return; var s=Promise.resolve(); if(pre) s=s.then(function(){ return playAudio("intro.mp3"); }); s=s.then(function(){ return speakOnce(text,voice); }); if(post) s=s.then(function(){ return playAudio("outro.mp3"); }); }
 
+  // \u2500\u2500 Preset-keuzes (v7.17): Emma spreekt de gekozen zin, melding toont genereren \u2192 omroepen \u2500\u2500
+  var DEMO_TTS={state:"idle",text:"",dur:0,t0:0};
+  function durOf(src){ return new Promise(function(res){ try{ var a=new Audio(src); a.onloadedmetadata=function(){ res(isFinite(a.duration)?a.duration:0); }; a.onerror=function(){ res(0); }; }catch(e){ res(0); } }); }
+  var _ttsIx=null;
+  function ttsIndex(){ if(!_ttsIx) _ttsIx=_fetch("tts/index.json",{cache:"no-store"}).then(function(r){ return r.json(); }).catch(function(){ return {}; }); return _ttsIx; }
+  function variantSay(n, body){
+    var o={}; try{ o=JSON.parse(body||"{}"); }catch(e){}
+    var V=(typeof PRESET_VARIANTS!=="undefined"?PRESET_VARIANTS:{})[String(n)]||[], opt=V[o.idx]||{}, nm=o.names||[];
+    var text=(opt.text||"").replace("{naam2}",nm[1]||"").replace("{naam}",nm[0]||"");
+    if(opt.preset){ playPresetAudio(opt.preset); return {ok:true,kind:"preset"}; }
+    DEMO_TTS={state:"generating",text:text,dur:0,t0:Date.now()};
+    // Vooraf opgenomen Emma-zinnen (tts/index.json); onbekende namen \u2192 browserstem
+    ttsIndex().then(function(ix){ if(!ix[text]) throw "geen opname"; return new Promise(function(r){ setTimeout(function(){ r(ix[text]); }, 700); }); }).then(function(u){
+      return Promise.all([durOf("intro.mp3"),durOf(u),durOf("outro.mp3")]).then(function(d){
+        DEMO_TTS={state:"playing",text:text,dur:d[0]+d[1]+d[2],t0:Date.now()};
+        return playAudio("intro.mp3").then(function(){ return playAudio(u); }).then(function(){ return playAudio("outro.mp3"); });
+      });
+    }).catch(function(){
+      DEMO_TTS={state:"playing",text:text,dur:4,t0:Date.now()};
+      return browserSpeakP(text);
+    }).then(function(){ DEMO_TTS={state:"idle",text:"",dur:0,t0:Date.now()}; });
+    return {ok:true,kind:"tts",text:text};
+  }
+
   var _fetch=window.fetch;
   window.fetch=function(url,opts){
     url=''+url; var post=opts&&opts.method&&opts.method.toUpperCase()!=='GET';
     try{
+      var mv=url.match(/\/api\/preset\/(\d+)\/variant/); if(mv){ return J(variantSay(mv[1], opts&&opts.body)); }
+      if(/\/api\/status(\?|$)/.test(url)){ var st={}; for(var k in DEMO_STATE) st[k]=DEMO_STATE[k]; st.playing=DEMO_TTS.state==="playing"; st.tts={state:DEMO_TTS.state,text:DEMO_TTS.text,dur:DEMO_TTS.dur,elapsed:(Date.now()-DEMO_TTS.t0)/1000}; return J(st); }
+      if(url.indexOf('/api/stop')>=0){ DEMO_TTS={state:"idle",text:"",dur:0,t0:Date.now()}; try{ document.querySelectorAll('audio').forEach(function(a){a.pause();}); }catch(e){} return J({ok:true}); }
       var mp=url.match(/\/api\/play_preset\/(\d+)/); if(mp){ playPresetAudio(mp[1]); return J({ok:true}); }
       if(url.indexOf('/api/tts/say')>=0||url.indexOf('/api/tts/preview')>=0){ var o={}; try{o=JSON.parse(opts.body||"{}");}catch(e){} var pe=document.getElementById('ttsPreroll'), po=document.getElementById('ttsOutro'); var pre=pe?pe.checked:true, post=po?po.checked:false; speakChain(o.text||o.tekst||"", o.voice, pre, post); return J({ok:true,token:"demo"}); }
       if(url.indexOf('/api/tts/status/')>=0) return J({status:"done",token:"demo",ready:true});
@@ -50,7 +77,7 @@
       if(url.indexOf('/api/eq/')>=0){ if(post) return J({ok:true,bands:EQ.bands}); return J(EQ); }
       if(url.indexOf('/api/spotify/queue')>=0){ if(post) return J({ok:true}); return J({items:QUEUE}); }
       if(url.indexOf('/api/spotify/search')>=0) return J({tracks:[{uri:"x",name:"Flowers",artist:"Miley Cyrus",album:"Endless Summer",cover:COVER},{uri:"y",name:"Anti-Hero",artist:"Taylor Swift",album:"Midnights",cover:COVER}]});
-      if(url.indexOf('/api/system/version')>=0) return J({current:"v7.8.3",latest:"v7.8.3",update_available:false,is_git:true});
+      if(url.indexOf('/api/system/version')>=0) return J({current:"v7.17.0",latest:"v7.17.0",update_available:false,is_git:true});
       if(url.indexOf('/api/audio/devices')>=0) return J({playback:[{card:0,id:"USB",name:"Speakers (USB Audio)",device:0,hw:"plughw:0,0"},{card:1,id:"HDMI",name:"HDMI Output",device:0,hw:"plughw:1,0"}],capture:[{card:0,id:"USB",name:"Line-in (USB Audio)",device:0,hw:"plughw:0,0"}],have_np:true});
       if(url.indexOf('/api/audio/test-in')>=0) return J({ok:true,rms:0.03,db:-24.5,signal:true});
       if(url.indexOf('/api/audio/test-out')>=0) return J({ok:true});
@@ -70,21 +97,21 @@
   }
 
   window.addEventListener('DOMContentLoaded',function(){
-    // Login: demo-gegevens invullen + Inloggen → app
+    // Login: demo-gegevens invullen + Inloggen \u2192 app
     var u=document.getElementById('username'), p=document.getElementById('password');
     if(u&&p){ u.value='demo'; p.value='demo1234';
       var lf=u.form||document.querySelector('form');
       if(lf) lf.addEventListener('submit',function(e){ e.preventDefault(); location.href='volume.html'; });
-      var hint=document.createElement('div'); hint.textContent='Demo — klik op Inloggen'; hint.style.cssText='text-align:center;margin-top:10px;color:#4b7a12;font:600 13px sans-serif'; (lf||document.body).appendChild(hint);
+      var hint=document.createElement('div'); hint.textContent='Demo \u2014 klik op Inloggen'; hint.style.cssText='text-align:center;margin-top:10px;color:#4b7a12;font:600 13px sans-serif'; (lf||document.body).appendChild(hint);
     }
     // Huisstijl live wisselen (overschrijft de app-brandPick die alleen een label zette)
     window.brandPick=function(name){ applyBrand(name); };
     // Presets: beheer-knoppen verbergen voor een schone demo-weergave
     ['#editToggleBtn','.btn-stop','.new-preset-card','.tile-edit-btn'].forEach(function(sel){ [].forEach.call(document.querySelectorAll(sel),function(el){ el.style.display='none'; }); });
     // Overige formulieren (preset/gebruiker bewerken, instellingen): demo-feedback i.p.v. echt opslaan
-    document.addEventListener('submit',function(e){ var f=e.target; if(f&&f.querySelector&&f.querySelector('#username')) return; e.preventDefault(); toast('Opgeslagen (demo — niet echt bewaard)'); if(/bewerken|edit/i.test(location.pathname+f.action)) setTimeout(function(){ history.length>1?history.back():(location.href='volume.html'); },1000); }, true);
+    document.addEventListener('submit',function(e){ var f=e.target; if(f&&f.querySelector&&f.querySelector('#username')) return; e.preventDefault(); toast('Opgeslagen (demo \u2014 niet echt bewaard)'); if(/bewerken|edit/i.test(location.pathname+f.action)) setTimeout(function(){ history.length>1?history.back():(location.href='volume.html'); },1000); }, true);
     // Demo-badge
-    var d=document.createElement('div'); d.textContent='DEMO — voorbeelddata'; d.style.cssText='position:fixed;left:12px;bottom:12px;z-index:99999;background:#111;color:#fff;font:700 12px/1 sans-serif;padding:8px 12px;border-radius:999px;opacity:.85;box-shadow:0 2px 10px rgba(0,0,0,.3)'; document.body.appendChild(d);
+    var d=document.createElement('div'); d.textContent='DEMO \u2014 voorbeelddata'; d.style.cssText='position:fixed;left:12px;bottom:12px;z-index:99999;background:#111;color:#fff;font:700 12px/1 sans-serif;padding:8px 12px;border-radius:999px;opacity:.85;box-shadow:0 2px 10px rgba(0,0,0,.3)'; document.body.appendChild(d);
     if(window.speechSynthesis) window.speechSynthesis.getVoices();
   });
 })();

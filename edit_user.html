@@ -1,4 +1,6 @@
-<script src="brands.js?v=6"></script><script src="mock.js?v=6"></script>
+<meta charset="utf-8">
+<script src="brands.js?v=7"></script>
+<script src="mock.js?v=7"></script>
 
 <title>PLUS Audiosysteem</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -377,9 +379,38 @@ a,button{-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
+/* Tablet staand (o.a. Zebra CC6000 10" aan de servicebalie, ±800×1280):
+   grotere tegels, tekst en aanraakknoppen, en de volle breedte/hoogte benutten */
+@media (min-width:700px) and (max-width:1100px) and (orientation:portrait){
+  body{font-size:16.5px}
+  .wrap{padding:16px}
+  .card{width:100%}
+  .tabs a{min-height:48px;padding:12px 18px;font-size:15px}
+  .pill,.topright a,.topright button{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  label:has(#ttsOutro) + div .btn{min-height:64px;font-size:18px;padding:0 30px}
+  h1{font-size:28px}
+  .card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .card-grid .card-item{padding:22px;display:flex;flex-direction:column;justify-content:space-between;min-height:250px}
+  .card-grid .card-item .material-symbols-outlined{font-size:84px!important}
+  .card-grid .card-item > div[style*="font-weight:700"]{font-size:19px;line-height:1.3}
+  .card-grid .card-item .btn{min-height:64px;font-size:18px}
+  .card-grid .preset-tile-icon{min-height:220px;justify-content:center}
+  .card-grid .preset-tile-icon > div[style*="font-size:12px"]{font-size:16px!important}
+  .btn,.btn-sm{min-height:52px}
+  .input,select{min-height:56px;font-size:17px}
+  #ttsText{min-height:240px;font-size:20px;line-height:1.45}
+  .row .col[style*="max-width:680px"]{max-width:none!important}
+  #ttsPreroll,#ttsOutro{width:26px;height:26px;accent-color:var(--red)}
+  label:has(#ttsPreroll),label:has(#ttsOutro){font-size:17px!important;min-height:44px}
+  .vol-wrap{max-width:none!important}
+  .vol-card,.pr-chan,.pr-now,.sp-player,.sp-explicit,[data-panel="spotify"] .sp-brandbar,[data-panel="spotify"] .vol-card{max-width:none!important}
+  .np-card{width:min(560px,94vw);padding:36px 30px}
+  .np-name{font-size:30px}
+  .np-stop{min-height:76px;font-size:22px}
+}
 </style>
 
-<style id="brandvars">:root{--red:#80bd1d;--red-dark:#6aa018;--red-glow:rgba(128,189,29,0.30);--gold:#227647;--gold-dim:rgba(34,118,71,0.12);--green-dark:#115013;--btn-radius:24px 24px 24px 4px;--on-primary:#ffffff;--accent-soft:#eaf4d8;}.chip:has(input:checked){background:#eaf4d8}.pr-lockup img{height:.9em;width:auto;display:block}</style>
+<style id="brandvars">:root{--red:#80bd1d;--red-dark:#6aa018;--red-glow:rgba(128,189,29,0.30);--gold:#227647;--gold-dim:rgba(34,118,71,0.12);--green-dark:#115013;--btn-radius:24px 24px 24px 4px;--on-primary:#ffffff;--accent-soft:#eaf4d8;}.chip:has(input:checked){background:#eaf4d8}.pr-lockup img{height:.9em;width:auto;display:block}body{background:#80bd1d url(static/plus_bg.jpg) center center/cover no-repeat fixed}.card{box-shadow:0 20px 55px rgba(0,0,0,.22)}@media(max-width:720px){body{background-attachment:scroll}.wrap{padding:0}.card{width:100%;border-radius:22px 22px 0 0;margin-top:14px}}</style>
 <div class="wrap"><div class="card">
   <div class="topbar">
     <div class="topbar-logo">
@@ -399,7 +430,7 @@ a,button{-webkit-tap-highlight-color:transparent}
     </div>
     <div class="topright">
       
-        <span class="pill pill-user" onclick="openUserMenu()" style="cursor:pointer" title="Mijn profiel">Beheerder (demo)</span>
+        <span class="pill pill-user" onclick="openUserMenu()" style="cursor:pointer" title="Mijn profiel">Demo beheerder</span>
         <a class="pill" href="login.html">Uitloggen</a>
       
     </div>
@@ -419,7 +450,7 @@ a,button{-webkit-tap-highlight-color:transparent}
     
     
     <a href="#"><span class="mi">account_circle</span> Mijn profiel</a>
-    <a href="login.html" style="border-color:#f1b7b0;color:#c62828"><span class="mi">logout</span> Uitloggen (Beheerder (demo))</a>
+    <a href="login.html" style="border-color:#f1b7b0;color:#c62828"><span class="mi">logout</span> Uitloggen (Demo beheerder)</a>
     
   </div>
   <div class="card-body">
@@ -433,10 +464,10 @@ a,button{-webkit-tap-highlight-color:transparent}
     <div style="max-width:720px">
 
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap">
-        <strong style="font-size:16px;color:var(--green-dark)">Filiaalmanager</strong>
-        <span class="mono" style="font-size:13px;color:var(--fg3)">manager</span>
+        <strong style="font-size:16px;color:var(--green-dark)">Demo beheerder</strong>
+        <span class="mono" style="font-size:13px;color:var(--fg3)">demo</span>
         <span class="sbadge sbadge-local">local</span>
-        <span class="rbadge rbadge-user">user</span>
+        <span class="rbadge rbadge-admin">admin</span>
       </div>
 
       <div class="subtabs" id="euTabs">
@@ -452,10 +483,10 @@ a,button{-webkit-tap-highlight-color:transparent}
           <div class="form-card">
             <h3>Account</h3>
             <div class="label">Weergavenaam</div>
-            <input class="input" name="display_name" value="Filiaalmanager" style="margin-bottom:14px">
+            <input class="input" name="display_name" value="Demo beheerder" style="margin-bottom:14px">
             <div class="label">Rol</div>
             <select class="input" name="role" id="roleSel">
-              <option value="admin" >Admin</option><option value="operator" >Operator</option><option value="user" selected>User</option><option value="custom" >Custom</option>
+              <option value="admin" selected>Admin</option><option value="operator" >Operator</option><option value="user" >User</option><option value="custom" >Custom</option>
             </select>
             <div class="help" style="margin-top:6px">Admin/Operator/Gebruiker hebben vaste rechten. Kies <strong>Aangepast</strong> om per recht te bepalen (tabs Rechten &amp; Presets).</div>
           </div>
@@ -467,13 +498,13 @@ a,button{-webkit-tap-highlight-color:transparent}
             <div class="help" id="rightsHint" style="margin-bottom:10px">Deze rechten gelden bij rol <strong>Aangepast</strong>.</div>
             <div class="label" style="margin-bottom:6px">Volume &amp; Spotify</div>
             <div class="help" style="margin-bottom:10px">Per subtab bepalen wat deze gebruiker mag. Knoppen zonder recht worden verborgen én serverside geweigerd. Zet <strong>tab zien</strong> uit om een subtab volledig te verbergen.</div>
-            <div class="form-card voldom" data-dom="omroep" style="margin-bottom:12px"><label class="switch-row" style="font-weight:700"><input type="checkbox" class="volview" data-dom="omroep" name="vol_omroep_view" value="1" > <span>PLUS Radio — tab zien</span></label><div class="voldom-sub" data-dom="omroep" style="margin-left:6px;padding-left:14px;border-left:2px solid var(--stroke-light);margin-top:8px"><label class="switch-row"><input type="checkbox" class="volcap" data-dom="omroep" name="vol_omroep_mute" value="1" > <span>Muten (aan/uit)</span></label><label class="switch-row"><input type="checkbox" class="volcap volvol" data-dom="omroep" name="vol_omroep_volume" value="1" > <span>Volume aanpassen</span></label><div class="vol-range" id="volRange_omroep" style="display:flex;gap:10px;align-items:center;margin:2px 0 10px 34px;flex-wrap:wrap"><span class="help" style="margin:0">Toegestaan bereik</span><input type="number" min="0" max="100" name="vol_omroep_vmin" value="0" style="width:72px" class="input"> <span class="help" style="margin:0">t/m</span><input type="number" min="0" max="100" name="vol_omroep_vmax" value="100" style="width:72px" class="input"> <span class="help" style="margin:0">%</span></div><label class="switch-row"><input type="checkbox" class="volcap" data-dom="omroep" name="vol_omroep_rca" value="1" > <span>PLUS Radio aan/uit (RCA)</span></label><label class="switch-row"><input type="checkbox" class="volcap" data-dom="omroep" name="vol_omroep_nowplaying" value="1" > <span>Huidige nummer + geschiedenis zien</span></label><label class="switch-row"><input type="checkbox" class="volcap" data-dom="omroep" name="vol_omroep_channel" value="1" > <span>Kanaal wisselen (Plus Main / Plus Easy)</span></label><label class="switch-row"><input type="checkbox" class="volcap" data-dom="omroep" name="vol_omroep_commercial" value="1" > <span>Commercials handmatig omroepen</span></label></div></div><div class="form-card voldom" data-dom="spotify" style="margin-bottom:12px"><label class="switch-row" style="font-weight:700"><input type="checkbox" class="volview" data-dom="spotify" name="vol_spotify_view" value="1" > <span>Spotify — tab zien</span></label><div class="voldom-sub" data-dom="spotify" style="margin-left:6px;padding-left:14px;border-left:2px solid var(--stroke-light);margin-top:8px"><label class="switch-row"><input type="checkbox" class="volcap" data-dom="spotify" name="vol_spotify_mute" value="1" > <span>Muten (aan/uit)</span></label><label class="switch-row"><input type="checkbox" class="volcap volvol" data-dom="spotify" name="vol_spotify_volume" value="1" > <span>Volume aanpassen</span></label><div class="vol-range" id="volRange_spotify" style="display:flex;gap:10px;align-items:center;margin:2px 0 10px 34px;flex-wrap:wrap"><span class="help" style="margin:0">Toegestaan bereik</span><input type="number" min="0" max="100" name="vol_spotify_vmin" value="0" style="width:72px" class="input"> <span class="help" style="margin:0">t/m</span><input type="number" min="0" max="100" name="vol_spotify_vmax" value="100" style="width:72px" class="input"> <span class="help" style="margin:0">%</span></div><label class="switch-row"><input type="checkbox" class="volcap" data-dom="spotify" name="vol_spotify_transport" value="1" > <span>Speler bedienen (vorige / play / volgende / seek)</span></label><label class="switch-row"><input type="checkbox" class="volcap" data-dom="spotify" name="vol_spotify_restart" value="1" > <span>Spotify herstarten</span></label><label class="switch-row"><input type="checkbox" class="volcap" data-dom="spotify" name="vol_spotify_history" value="1" > <span>Afgespeelde nummers zien</span></label><label class="switch-row"><input type="checkbox" class="volcap" data-dom="spotify" name="vol_spotify_jam" value="1" > <span>Jam meedoen tonen</span></label></div></div>
+            <div class="form-card voldom" data-dom="omroep" style="margin-bottom:12px"><label class="switch-row" style="font-weight:700"><input type="checkbox" class="volview" data-dom="omroep" name="vol_omroep_view" value="1" checked> <span>PLUS Radio — tab zien</span></label><div class="voldom-sub" data-dom="omroep" style="margin-left:6px;padding-left:14px;border-left:2px solid var(--stroke-light);margin-top:8px"><label class="switch-row"><input type="checkbox" class="volcap" data-dom="omroep" name="vol_omroep_mute" value="1" checked> <span>Muten (aan/uit)</span></label><label class="switch-row"><input type="checkbox" class="volcap volvol" data-dom="omroep" name="vol_omroep_volume" value="1" checked> <span>Volume aanpassen</span></label><div class="vol-range" id="volRange_omroep" style="display:flex;gap:10px;align-items:center;margin:2px 0 10px 34px;flex-wrap:wrap"><span class="help" style="margin:0">Toegestaan bereik</span><input type="number" min="0" max="100" name="vol_omroep_vmin" value="0" style="width:72px" class="input"> <span class="help" style="margin:0">t/m</span><input type="number" min="0" max="100" name="vol_omroep_vmax" value="100" style="width:72px" class="input"> <span class="help" style="margin:0">%</span></div><label class="switch-row"><input type="checkbox" class="volcap" data-dom="omroep" name="vol_omroep_rca" value="1" checked> <span>PLUS Radio aan/uit (RCA)</span></label><label class="switch-row"><input type="checkbox" class="volcap" data-dom="omroep" name="vol_omroep_nowplaying" value="1" checked> <span>Huidige nummer + geschiedenis zien</span></label><label class="switch-row"><input type="checkbox" class="volcap" data-dom="omroep" name="vol_omroep_channel" value="1" checked> <span>Kanaal wisselen (Plus Main / Plus Easy)</span></label><label class="switch-row"><input type="checkbox" class="volcap" data-dom="omroep" name="vol_omroep_commercial" value="1" checked> <span>Commercials handmatig omroepen</span></label></div></div><div class="form-card voldom" data-dom="spotify" style="margin-bottom:12px"><label class="switch-row" style="font-weight:700"><input type="checkbox" class="volview" data-dom="spotify" name="vol_spotify_view" value="1" checked> <span>Spotify — tab zien</span></label><div class="voldom-sub" data-dom="spotify" style="margin-left:6px;padding-left:14px;border-left:2px solid var(--stroke-light);margin-top:8px"><label class="switch-row"><input type="checkbox" class="volcap" data-dom="spotify" name="vol_spotify_mute" value="1" checked> <span>Muten (aan/uit)</span></label><label class="switch-row"><input type="checkbox" class="volcap volvol" data-dom="spotify" name="vol_spotify_volume" value="1" checked> <span>Volume aanpassen</span></label><div class="vol-range" id="volRange_spotify" style="display:flex;gap:10px;align-items:center;margin:2px 0 10px 34px;flex-wrap:wrap"><span class="help" style="margin:0">Toegestaan bereik</span><input type="number" min="0" max="100" name="vol_spotify_vmin" value="0" style="width:72px" class="input"> <span class="help" style="margin:0">t/m</span><input type="number" min="0" max="100" name="vol_spotify_vmax" value="100" style="width:72px" class="input"> <span class="help" style="margin:0">%</span></div><label class="switch-row"><input type="checkbox" class="volcap" data-dom="spotify" name="vol_spotify_transport" value="1" checked> <span>Speler bedienen (vorige / play / volgende / seek)</span></label><label class="switch-row"><input type="checkbox" class="volcap" data-dom="spotify" name="vol_spotify_restart" value="1" checked> <span>Spotify herstarten</span></label><label class="switch-row"><input type="checkbox" class="volcap" data-dom="spotify" name="vol_spotify_history" value="1" checked> <span>Afgespeelde nummers zien</span></label><label class="switch-row"><input type="checkbox" class="volcap" data-dom="spotify" name="vol_spotify_jam" value="1" checked> <span>Jam meedoen tonen</span></label></div></div>
             <div class="label" style="margin:14px 0 6px">Overig</div>
             <label class="switch-row"><input type="checkbox" name="can_tts" value="1" checked> <span>Text to Speech gebruiken</span></label>
             <label class="switch-row" style="margin-bottom:12px"><input type="checkbox" name="can_tts_generate" value="1" > <span>Text to Speech genereren (download WAV/MP3)</span></label>
             <div class="label">Toegestane stemmen</div>
             <label class="switch-row"><input type="checkbox" name="tts_voices_all" id="voicesAll" value="1" checked> <span>Alle stemmen toestaan</span></label>
-            <div class="chip-wrap" id="voiceChips"><label class="chip"><input type="checkbox" name="tts_voice_ids" value="nl-NL-MaartenNeural" checked> Maarten (man, NL)</label><label class="chip"><input type="checkbox" name="tts_voice_ids" value="nl-NL-ColetteNeural" checked> Colette (vrouw, NL)</label><label class="chip"><input type="checkbox" name="tts_voice_ids" value="nl-BE-ArnaudNeural" checked> Arnaud (man, BE)</label><label class="chip"><input type="checkbox" name="tts_voice_ids" value="nl-BE-DenaNeural" checked> Dena (vrouw, BE)</label></div>
+            <div class="chip-wrap" id="voiceChips"><label class="chip"><input type="checkbox" name="tts_voice_ids" value="en-US-EmmaMultilingualNeural" checked> Emma (vrouw, meertalig)</label><label class="chip"><input type="checkbox" name="tts_voice_ids" value="nl-NL-MaartenNeural" checked> Maarten (man, NL)</label><label class="chip"><input type="checkbox" name="tts_voice_ids" value="nl-NL-ColetteNeural" checked> Colette (vrouw, NL)</label></div>
           </div>
         </div>
 
@@ -500,6 +531,11 @@ a,button{-webkit-tap-highlight-color:transparent}
             <div class="help" style="margin:6px 0 10px">Handig voor een balie-tablet (bijv. servicebalie): staat de pagina te lang stil, dan gaat hij vanzelf terug naar Muziek. De timer reset bij elke aanraking, dus tijdens gebruik gebeurt er niets.</div>
             <div class="label">Na hoeveel seconden inactiviteit</div>
             <input class="input" type="number" name="idle_redirect_secs" min="15" max="3600" value="60" style="max-width:140px">
+          </div>
+          <div class="form-card">
+            <h3>Live omroep-melding</h3>
+            <label class="switch-row"><input type="checkbox" name="sip_alert" value="1" > <span>Toon een <strong>volledige melding met stopknop</strong> zodra iemand live omroept via de telefoon</span></label>
+            <div class="help" style="margin:6px 0 0">Handig aan de <strong>servicebalie</strong>: tijdens een live omroep (Beheer &rarr; Live omroep) verschijnt op elk scherm van deze gebruiker meteen wélk toestel omroept, met een knop om de omroep direct te stoppen.</div>
           </div>
         </div>
 
@@ -560,7 +596,7 @@ a,button{-webkit-tap-highlight-color:transparent}
     })();
     </script>
   </div>
-  <div class="footer"><a href="#" class="ver-link" onclick="openChangelog();return false" title="Bekijk de changelog">v7.8.3</a> &middot; Beheerder (demo) &middot; PLUS Demo Audiosysteem</div>
+  <div class="footer"><a href="#" class="ver-link" onclick="openChangelog();return false" title="Bekijk de changelog">v7.17.0</a> &middot; Demo beheerder &middot; PLUS Audiosysteem</div>
 </div></div>
 
 <div id="mb" class="modal-backdrop" onclick="mbBackdropClick(event)">
@@ -577,8 +613,8 @@ a,button{-webkit-tap-highlight-color:transparent}
 <div id="userMenu" class="modal-backdrop" onclick="if(event.target===this)closeUserMenu()">
   <div class="modal" style="max-width:400px;text-align:center">
     <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:18px">
-      <div style="width:74px;height:74px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800">B</div>
-      <div style="font-size:18px;font-weight:800;color:var(--green-dark)">Beheerder (demo)</div>
+      <div style="width:74px;height:74px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800">D</div>
+      <div style="font-size:18px;font-weight:800;color:var(--green-dark)">Demo beheerder</div>
       
       <div><span class="rbadge rbadge-admin">admin</span> <span class="sbadge sbadge-local">local</span></div>
     </div>

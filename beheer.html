@@ -1,4 +1,6 @@
-<script src="brands.js?v=6"></script><script src="mock.js?v=6"></script>
+<meta charset="utf-8">
+<script src="brands.js?v=7"></script>
+<script src="mock.js?v=7"></script>
 
 <title>PLUS Audiosysteem</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -377,9 +379,38 @@ a,button{-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
+/* Tablet staand (o.a. Zebra CC6000 10" aan de servicebalie, ±800×1280):
+   grotere tegels, tekst en aanraakknoppen, en de volle breedte/hoogte benutten */
+@media (min-width:700px) and (max-width:1100px) and (orientation:portrait){
+  body{font-size:16.5px}
+  .wrap{padding:16px}
+  .card{width:100%}
+  .tabs a{min-height:48px;padding:12px 18px;font-size:15px}
+  .pill,.topright a,.topright button{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  label:has(#ttsOutro) + div .btn{min-height:64px;font-size:18px;padding:0 30px}
+  h1{font-size:28px}
+  .card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .card-grid .card-item{padding:22px;display:flex;flex-direction:column;justify-content:space-between;min-height:250px}
+  .card-grid .card-item .material-symbols-outlined{font-size:84px!important}
+  .card-grid .card-item > div[style*="font-weight:700"]{font-size:19px;line-height:1.3}
+  .card-grid .card-item .btn{min-height:64px;font-size:18px}
+  .card-grid .preset-tile-icon{min-height:220px;justify-content:center}
+  .card-grid .preset-tile-icon > div[style*="font-size:12px"]{font-size:16px!important}
+  .btn,.btn-sm{min-height:52px}
+  .input,select{min-height:56px;font-size:17px}
+  #ttsText{min-height:240px;font-size:20px;line-height:1.45}
+  .row .col[style*="max-width:680px"]{max-width:none!important}
+  #ttsPreroll,#ttsOutro{width:26px;height:26px;accent-color:var(--red)}
+  label:has(#ttsPreroll),label:has(#ttsOutro){font-size:17px!important;min-height:44px}
+  .vol-wrap{max-width:none!important}
+  .vol-card,.pr-chan,.pr-now,.sp-player,.sp-explicit,[data-panel="spotify"] .sp-brandbar,[data-panel="spotify"] .vol-card{max-width:none!important}
+  .np-card{width:min(560px,94vw);padding:36px 30px}
+  .np-name{font-size:30px}
+  .np-stop{min-height:76px;font-size:22px}
+}
 </style>
 
-<style id="brandvars">:root{--red:#80bd1d;--red-dark:#6aa018;--red-glow:rgba(128,189,29,0.30);--gold:#227647;--gold-dim:rgba(34,118,71,0.12);--green-dark:#115013;--btn-radius:24px 24px 24px 4px;--on-primary:#ffffff;--accent-soft:#eaf4d8;}.chip:has(input:checked){background:#eaf4d8}.pr-lockup img{height:.9em;width:auto;display:block}</style>
+<style id="brandvars">:root{--red:#80bd1d;--red-dark:#6aa018;--red-glow:rgba(128,189,29,0.30);--gold:#227647;--gold-dim:rgba(34,118,71,0.12);--green-dark:#115013;--btn-radius:24px 24px 24px 4px;--on-primary:#ffffff;--accent-soft:#eaf4d8;}.chip:has(input:checked){background:#eaf4d8}.pr-lockup img{height:.9em;width:auto;display:block}body{background:#80bd1d url(static/plus_bg.jpg) center center/cover no-repeat fixed}.card{box-shadow:0 20px 55px rgba(0,0,0,.22)}@media(max-width:720px){body{background-attachment:scroll}.wrap{padding:0}.card{width:100%;border-radius:22px 22px 0 0;margin-top:14px}}</style>
 <div class="wrap"><div class="card">
   <div class="topbar">
     <div class="topbar-logo">
@@ -399,7 +430,7 @@ a,button{-webkit-tap-highlight-color:transparent}
     </div>
     <div class="topright">
       
-        <span class="pill pill-user" onclick="openUserMenu()" style="cursor:pointer" title="Mijn profiel">Beheerder (demo)</span>
+        <span class="pill pill-user" onclick="openUserMenu()" style="cursor:pointer" title="Mijn profiel">Demo beheerder</span>
         <a class="pill" href="login.html">Uitloggen</a>
       
     </div>
@@ -419,7 +450,7 @@ a,button{-webkit-tap-highlight-color:transparent}
     
     
     <a href="#"><span class="mi">account_circle</span> Mijn profiel</a>
-    <a href="login.html" style="border-color:#f1b7b0;color:#c62828"><span class="mi">logout</span> Uitloggen (Beheerder (demo))</a>
+    <a href="login.html" style="border-color:#f1b7b0;color:#c62828"><span class="mi">logout</span> Uitloggen (Demo beheerder)</a>
     
   </div>
   <div class="card-body">
@@ -447,6 +478,7 @@ a,button{-webkit-tap-highlight-color:transparent}
   <button type="button" class="btab" data-tab="audio" onclick="beheerTab('audio')"><span class="mi">graphic_eq</span> Audio</button>
   <button type="button" class="btab" data-tab="spotifybeheer" onclick="beheerTab('spotifybeheer')"><img src="data:image/png;base64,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" alt="Spotify" style="height:17px;vertical-align:middle;display:inline-block"></button>
   <button type="button" class="btab" data-tab="plusradio" onclick="beheerTab('plusradio')"><span class="pr-lockup"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 609.09 113.5" fill="currentColor" aria-hidden="true"><path d="M53.03,26.55v17.68c0,4.88-3.96,8.84-8.84,8.84h-17.68C11.87,53.06,0,41.19,0,26.55S11.87.03,26.52.03s26.52,11.87,26.52,26.52"/><path d="M53.03,86.95v-17.68c0-4.88-3.96-8.83-8.84-8.83h-17.68c-14.64,0-26.52,11.87-26.52,26.51s11.87,26.52,26.52,26.52,26.52-11.87,26.52-26.52"/><path d="M60.36,86.96v-17.68c0-4.88,3.96-8.84,8.84-8.84h17.68c14.64,0,26.51,11.87,26.51,26.51s-11.87,26.52-26.51,26.52-26.52-11.87-26.52-26.52"/><path d="M60.41,26.55v17.68c0,4.88,3.96,8.84,8.84,8.84h17.68c14.65,0,26.52-11.87,26.52-26.51S101.57.03,86.92.03s-26.51,11.87-26.51,26.52"/><path d="M602,15c0,7.24-5.87,13.11-13.1,13.11-.78,0-1.53-.07-2.28-.19-5.44-.96-11.19-1.5-17.14-1.5-6.6,0-18.08.16-18.08,7.23,0,14.3,57.69.79,57.69,43.07,0,29.4-29.08,36.79-53.45,36.79-12.29,0-22.95-.9-34.25-2.92-6.24-1.01-11.03-6.42-11.03-12.95v-17.76c11.33,4.72,25.16,7.23,37.73,7.23,9.91,0,18.87-2.04,18.87-7.55,0-14.78-57.69-1.41-57.69-44.02,0-30.18,31.44-35.52,56.44-35.52,11.79,0,24.84,1.41,36.31,3.77v11.23h-.02Z"/><path d="M148.22,111.4V14.77c0-7.24,5.87-13.11,13.11-13.11h59.36c17.13,0,40.25,8.17,40.25,37.73s-18.39,40.4-40.4,40.4h-30.18v18.49c0,7.24-5.87,13.1-13.1,13.1h-29.03ZM190.35,27.14v27.2h8.17c10.06,0,20.28-1.89,20.28-14.15s-10.22-13.05-20.44-13.05h-8.02Z"/><path d="M488.23,66.12c0,35.53-21.85,47.17-55.02,47.17-30.66,0-54.71-12.58-54.71-44.97V1.67h29.03c7.24,0,13.11,5.87,13.11,13.11v51.98c0,10.38,2.99,18.24,13.05,18.24,11,0,13.36-7.39,13.36-18.08V1.67s28.06,0,28.06,0c7.25,0,13.11,5.87,13.11,13.11l.02,51.35Z"/><path d="M279.47,111.4V1.67s29.02,0,29.02,0c7.24,0,13.11,5.87,13.11,13.11v64.24h42.15v19.28c0,7.24-5.86,13.1-13.1,13.1h-71.18Z"/></svg><span class="pr-radio">RADIO</span></span></button>
+  <button type="button" class="btab" data-tab="sip" onclick="beheerTab('sip')"><span class="mi">campaign</span> Live omroep</button>
   <button type="button" class="btab" data-tab="ip" onclick="beheerTab('ip')"><span class="mi">verified_user</span> Toegang</button>
   <button type="button" class="btab" data-tab="woorden" onclick="beheerTab('woorden')"><span class="mi">block</span> Woordfilter</button>
   <button type="button" class="btab" data-tab="snel" onclick="beheerTab('snel')"><span class="mi">bolt</span> Snel invoegen</button>
@@ -462,7 +494,7 @@ a,button{-webkit-tap-highlight-color:transparent}
       <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
         <div>
           <div class="label" style="margin:0">Huidige versie</div>
-          <div id="sysCurVer" style="font-size:20px;font-weight:800;color:var(--green-dark)">v7.8.2</div>
+          <div id="sysCurVer" style="font-size:20px;font-weight:800;color:var(--green-dark)">v7.17.0</div>
         </div>
         <div id="sysUpdInfo" class="help" style="margin:0;flex:1;min-width:180px">Klik op &laquo;Controleren&raquo; om te kijken of er een nieuwe versie is.</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -500,16 +532,16 @@ a,button{-webkit-tap-highlight-color:transparent}
         <div class="beheer-card">
           <h3>Locatie &amp; weergave</h3>
           <div class="label">Locatie / filiaal</div>
-          <input class="input" type="text" name="location_name" value="Demo"
+          <input class="input" type="text" name="location_name" value=""
                  placeholder="bijv. Centrum (leeg = alleen &quot;PLUS&quot;)" style="margin-bottom:4px">
           <div class="help" style="margin-bottom:12px">Wordt getoond als &laquo;PLUS [locatie] Audiosysteem&raquo;. Laat leeg voor een generieke installatie.</div>
           <label class="switch-row">
-            <input type="checkbox" name="show_playing_popup" value="1" >
+            <input type="checkbox" name="show_playing_popup" value="1" checked>
             <span>Toon &laquo;nu aan het afspelen&raquo;-popup bij presets</span>
           </label>
           <div class="help" style="margin-bottom:12px">Groot venster met presetnaam, icoon en Stop-knop &mdash; handig aan de servicebalie om een verkeerd gekozen omroep meteen te stoppen.</div>
           <div class="label">Versie</div>
-          <input class="input" type="text" name="version" value="v7.8.2">
+          <input class="input" type="text" name="version" value="v7.17.0">
         </div>
       </div>
       <div class="col">
@@ -540,17 +572,20 @@ a,button{-webkit-tap-highlight-color:transparent}
           <h3>Text to Speech-engine &amp; stem</h3>
           <div class="label">Engine</div>
           <select class="input" name="tts_engine" style="margin-bottom:10px">
-            <option value="edge"   selected>Edge Text to Speech (Microsoft)</option>
-            <option value="piper"  >Piper (offline)</option>
-            <option value="espeak" >eSpeak (fallback)</option>
+            <option value="edge"   selected>Edge Text to Speech (Microsoft) &mdash; Piper als fallback</option>
+            <option value="piper"  >Alleen Piper (offline)</option>
           </select>
-          <div class="label">Edge Text to Speech stem</div>
-          <select class="input" name="tts_edge_voice">
-            <option value="nl-NL-MaartenNeural" selected>Maarten (man, NL)</option>
+          <div class="label">Edge Text to Speech stem (standaard)</div>
+          <select class="input" name="tts_edge_voice" style="margin-bottom:10px">
+            <option value="en-US-EmmaMultilingualNeural" selected>Emma (vrouw, meertalig)</option>
+            <option value="nl-NL-MaartenNeural" >Maarten (man, NL)</option>
             <option value="nl-NL-ColetteNeural" >Colette (vrouw, NL)</option>
-            <option value="nl-BE-ArnaudNeural"  >Arnaud (man, BE)</option>
-            <option value="nl-BE-DenaNeural"    >Dena (vrouw, BE)</option>
           </select>
+          <div class="label">Piper-stem (offline fallback)</div>
+          <select class="input" name="tts_piper_default_model">
+            
+          </select>
+          <div class="hint" style="font-size:12px;opacity:.7;margin-top:6px">Edge wordt tot 4&times; geprobeerd; eerder omgeroepen teksten komen direct uit de cache. Pas als Edge echt onbereikbaar is spreekt Piper.</div>
         </div>
       </div>
       <div class="col">
@@ -569,9 +604,7 @@ a,button{-webkit-tap-highlight-color:transparent}
   <div class="bpanel" data-panel="mededeling">
     <div class="beheer-card">
       <h3>Changelog</h3>
-      <textarea class="input" name="announcement_text" style="min-height:220px"># Demo
-
-Dit is een demonstratie met voorbeelddata.</textarea>
+      <textarea class="input" name="announcement_text" style="min-height:220px"></textarea>
       <label class="switch-row" style="margin-top:8px">
         <input type="checkbox" name="announcement_enabled" value="1" >
         <span>Automatisch tonen bij een update</span>
@@ -694,7 +727,12 @@ Dit is een demonstratie met voorbeelddata.</textarea>
           <button class="btn btn-inline" type="submit"><span class="mi">upload</span> Upload / Vervang</button>
         </form>
         <div style="height:10px"></div>
-        <div class="help">Geen preroll ingesteld.</div>
+        
+          <div style="margin-bottom:8px"><span class="mi mi-sm" style="color:#4b7a12">check</span> Preroll aanwezig</div>
+          <form method="post" action="#" onsubmit="return confirm('Verwijderen?')">
+            <button class="btn btn-sm btn-danger btn-inline" type="submit"><span class="mi">delete</span> Verwijderen</button>
+          </form>
+        
       </div>
     </div>
     <div class="col">
@@ -706,7 +744,12 @@ Dit is een demonstratie met voorbeelddata.</textarea>
           <button class="btn btn-inline" type="submit"><span class="mi">upload</span> Upload / Vervang</button>
         </form>
         <div style="height:10px"></div>
-        <div class="help">Geen outro ingesteld.</div>
+        
+          <div style="margin-bottom:8px"><span class="mi mi-sm" style="color:#4b7a12">check</span> Outro aanwezig</div>
+          <form method="post" action="#" onsubmit="return confirm('Verwijderen?')">
+            <button class="btn btn-sm btn-danger btn-inline" type="submit"><span class="mi">delete</span> Verwijderen</button>
+          </form>
+        
       </div>
     </div>
   </div>
@@ -751,7 +794,7 @@ Dit is een demonstratie met voorbeelddata.</textarea>
     <div class="col">
       <div class="beheer-card">
         <h3 style="display:flex;align-items:center;gap:8px"><img src="data:image/png;base64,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" alt="Spotify" style="height:20px"> Web API &mdash; zoeken &amp; wachtrij</h3>
-        <div class="help" style="margin-bottom:10px">Koppel het <b>huis-Spotify-account (Premium)</b> zodat je onder <b>Muziek &rarr; Spotify</b> kunt zoeken, afspelen en in de wachtrij zetten. Gegevens uit je Spotify-app (developer.spotify.com). Redirect-URI in die app: <code>https://demo.example/spotify/callback</code>.</div>
+        <div class="help" style="margin-bottom:10px">Koppel het <b>huis-Spotify-account (Premium)</b> zodat je onder <b>Muziek &rarr; Spotify</b> kunt zoeken, afspelen en in de wachtrij zetten. Gegevens uit je Spotify-app (developer.spotify.com). Redirect-URI in die app: <code>https://JOUW-DOMEIN/spotify/callback</code>.</div>
         <div class="row">
           <div class="col"><div class="label">Client ID</div><input class="input" id="spCidInput" autocomplete="off"></div>
           <div class="col"><div class="label">Client secret</div><input class="input" type="password" id="spSecInput" placeholder="leeg = ongewijzigd laten" autocomplete="off"></div>
@@ -764,6 +807,33 @@ Dit is een demonstratie met voorbeelddata.</textarea>
       </div>
     </div>
   </div>
+  <div class="beheer-card">
+    <h3 style="display:flex;align-items:center;gap:8px"><span class="mi" style="color:#c62828">explicit</span> Expliciete nummers</h3>
+    <label class="switch-row"><input type="checkbox" id="expSkipToggle"  onchange="expSave()"> <span>Expliciete Spotify-nummers automatisch overslaan<br><span class="help">Speelt iemand een als <b>expliciet</b> gemarkeerd nummer, dan klinkt kort een waarschuwing, wordt Spotify gedempt en automatisch doorgeskipt. Uit = expliciete nummers spelen gewoon door.</span></span></label>
+    <div style="margin-top:14px">
+      <div class="label">Uitzonderingen &mdash; deze casters mogen w&eacute;l expliciet</div>
+      <textarea class="input" id="expAllow" rows="3" style="resize:vertical" placeholder="E&eacute;n naam per regel, bijv.&#10;David de Ruiter"></textarea>
+      <div class="help" style="margin-top:6px">Vul de naam in zoals die onder <b>&ldquo;gecast door&rdquo;</b> en in de <b>historie</b> verschijnt (de Spotify-accountnaam). Hoofd-/kleine letters maken niet uit. Alleen van toepassing als overslaan hierboven aanstaat.</div>
+      <div class="help" style="margin-top:6px"><span class="mi mi-sm" style="vertical-align:middle;color:#4b7a12">check_circle</span> Nummers die je <b>via de app zelf</b> afspeelt of in de wachtrij zet (Muziek &rarr; Spotify, automatiseringen, webhooks) worden <b>nooit</b> overgeslagen &mdash; ook niet als ze expliciet zijn. Het filter geldt alleen voor iemand die met een <b>eigen telefoon</b> naar de speaker cast.</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:12px">
+      <button class="btn btn-sm btn-inline" style="width:auto" onclick="expSave()"><span class="mi">save</span> Opslaan</button>
+      <span id="expMsg" style="font-size:13px;display:none"></span>
+    </div>
+  </div>
+  <script>
+  function expSave(){
+    var skip=document.getElementById('expSkipToggle').checked;
+    var allow=(document.getElementById('expAllow').value||'').split('\n').map(function(s){return s.trim();}).filter(Boolean);
+    fetch('/api/spotify/explicit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({skip:skip,allow:allow})})
+      .then(function(r){return r.json();}).then(function(j){
+        var m=document.getElementById('expMsg'); if(!m) return;
+        m.style.display='inline'; m.style.color=j.ok?'#4b7a12':'#c62828'; m.textContent=j.ok?'Opgeslagen':'Fout';
+        if(j.ok && j.allow) document.getElementById('expAllow').value=j.allow.join('\n');
+        setTimeout(function(){m.style.display='none';},2500);
+      }).catch(function(){ var m=document.getElementById('expMsg'); if(m){m.style.display='inline';m.style.color='#c62828';m.textContent='Netwerkfout';} });
+  }
+  </script>
   <div class="beheer-card">
     <h3 style="display:flex;align-items:center;gap:8px"><img src="data:image/png;base64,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" alt="Spotify" style="height:20px"> Reclame over Spotify</h3>
     <label class="switch-row"><input type="checkbox" id="commDuckToggle" checked onchange="spCommToggle('commercial_duck_spotify',this)"> <span>Spotify automatisch dempen tijdens een reclame</span></label>
@@ -929,6 +999,144 @@ Dit is een demonstratie met voorbeelddata.</textarea>
 </div>
 
 <!-- IP-REGELS -->
+<!-- LIVE OMROEP (SIP) -->
+<div class="bpanel" data-panel="sip">
+  <div class="beheer-card" style="border-left:4px solid var(--green)">
+    <h3 style="display:flex;align-items:center;gap:8px"><span class="mi">campaign</span> Live omroep via de telefoon (3CX / SIP)</h3>
+    <div class="help" style="margin-bottom:12px">Bel vanaf een 3CX-toestel het ingestelde extensienummer om <b>live over de winkelspeakers</b> om te roepen. Bij het opnemen speelt eerst de <b>intro</b>, daarna hoort de winkel jouw stem, en na het ophangen de <b>outro</b> &mdash; de muziek (Spotify / PLUS Radio / reclame) wordt automatisch gedempt en daarna hersteld.</div>
+    <div id="sipStatus" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;background:var(--bg2,#f6f7f4);border-radius:10px;margin-bottom:16px">
+      <span class="mi" id="sipDot" style="color:#9aa0a6;font-size:14px">circle</span>
+      <span id="sipStatusTxt" style="font-weight:600">Status laden&hellip;</span>
+    </div>
+
+    <label class="switch-row"><input type="checkbox" id="sipEnabled" > <span>Live omroep inschakelen <span class="help">(registreert als toestel bij de SBC en neemt inkomende gesprekken aan)</span></span></label>
+    <div style="height:12px"></div>
+    <div class="row">
+      <div class="col"><div class="label">Extensienummer</div>
+        <input class="input" id="sipExt" placeholder="bijv. 321" autocomplete="off" value=""></div>
+      <div class="col"><div class="label">Authentication ID</div>
+        <input class="input" id="sipAuthId" autocomplete="off" value=""></div>
+    </div>
+    <div class="row">
+      <div class="col"><div class="label">Authentication password</div>
+        <input class="input" type="password" id="sipAuthPass" placeholder="wachtwoord" autocomplete="new-password"></div>
+      <div class="col"><div class="label">Registrar hostname of IP</div>
+        <input class="input" id="sipReg" placeholder="bijv. winkel.my3cx.nl" autocomplete="off" value=""></div>
+    </div>
+    <div class="row">
+      <div class="col"><div class="label">Registrar SIP-poort</div>
+        <input class="input" type="number" id="sipRegPort" value="5060"></div>
+      <div class="col"><div class="label">Outbound Proxy (SBC) adres</div>
+        <input class="input" id="sipSbc" placeholder="bijv. 10.0.0.254" autocomplete="off" value=""></div>
+    </div>
+    <div class="row">
+      <div class="col"><div class="label">Outbound Proxy (SBC) poort</div>
+        <input class="input" type="number" id="sipSbcPort" value="5060"></div>
+      <div class="col"><div class="label">Max. omroepduur (seconden)</div>
+        <input class="input" type="number" id="sipMax" value="300">
+        <div class="help">Veiligheid tegen een &laquo;open microfoon&raquo;: het gesprek stopt automatisch na deze tijd.</div></div>
+    </div>
+    <div class="row">
+      <div class="col">
+        <div class="label">Volume van de beller over de speakers: <b><span id="sipGainVal">100</span>%</b></div>
+        <input type="range" id="sipGain" min="0" max="200" step="5" value="100" oninput="document.getElementById('sipGainVal').textContent=this.value" style="width:100%;accent-color:var(--green)">
+        <div class="help">100% = normaal. Klinkt de omroeper te zacht? Zet hoger (bijv. 130&ndash;160%). Te hard/vervormd? Lager. Werkt bij het eerstvolgende telefoontje.</div>
+      </div>
+    </div>
+    <div style="height:6px"></div>
+    <label class="switch-row"><input type="checkbox" id="sipIntro" checked> <span>Intro afspelen vóór de omroep</span></label>
+    <label class="switch-row"><input type="checkbox" id="sipOutro" checked> <span>Outro afspelen ná de omroep</span></label>
+    <div class="help" style="margin:6px 0 14px">Gebruikt dezelfde intro/outro als je presets en TTS (uploadbaar onder <b>Audio</b>).</div>
+
+    <div class="label">Toegestane extensies</div>
+    <input class="input" id="sipAllowed" placeholder="bijv. 301-309, 101, 103-105  (leeg = alle interne toestellen)" autocomplete="off" value="">
+    <div class="help" style="margin:4px 0 16px">Alleen deze toestellen mogen omroepen &mdash; losse nummers én <b>bereiken</b> (bijv. <code>301-309</code> = 301 t/m 309), gescheiden door komma&#39;s. <b>Leeg = alle interne toestellen.</b> Een <b>buitenlijn wordt altijd geweigerd</b> (alles met meer dan 3 cijfers), ook als 'ie hier zou staan.</div>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button type="button" class="btn btn-primary btn-inline" style="width:auto" onclick="sipSave()"><span class="mi">save</span> Opslaan</button>
+      <span id="sipSaveMsg" style="font-size:13px;display:none"></span>
+    </div>
+  </div>
+
+  <div class="beheer-card">
+    <h3 style="display:flex;align-items:center;gap:8px"><span class="mi">wifi_find</span> Verbinding &amp; registratie testen</h3>
+    <div class="help" style="margin-bottom:10px">Controleert of de VM de <b>SBC</b> bereikt en of extensie <b>(nog leeg)</b> zich kan <b>registreren</b>. Werkt ook als de functie nog uit staat. Zegt precies wát er misgaat: SBC onbereikbaar, geweigerd, of gelukt.</div>
+    <button type="button" class="btn btn-inline" style="width:auto" onclick="sipTestConn()"><span class="mi">wifi_find</span> Verbinding testen</button>
+    <div id="sipConnRes" style="margin-top:12px;font-size:13px;display:none;padding:10px 12px;border-radius:10px;line-height:1.5"></div>
+  </div>
+
+  <div class="beheer-card">
+    <h3 style="display:flex;align-items:center;gap:8px"><span class="mi">volume_up</span> Testen</h3>
+    <div class="help" style="margin-bottom:10px">Speel een <b>testomroep</b> af over de winkelspeakers (dempen &rarr; intro &rarr; testboodschap &rarr; outro), precies zoals een echt telefoontje klinkt. Werkt ook <b>zonder</b> dat de SBC-registratie al rond is &mdash; handig om de speakers, intro/outro en het dempen te controleren.</div>
+    <button type="button" class="btn btn-gold btn-inline" style="width:auto" onclick="sipTest()"><span class="mi">campaign</span> Testomroep afspelen</button>
+    <span id="sipTestMsg" style="font-size:13px;display:none;margin-left:10px"></span>
+    <div class="help" style="margin-top:12px"><b>Echte test:</b> staat de status hierboven op <span style="color:#2e7d32;font-weight:700">groen (geregistreerd)</span>, bel dan vanaf een 3CX-toestel <b>de extensie</b> en spreek na het verbinden je omroep in. Ophangen = klaar.</div>
+  </div>
+  <script>
+  (function(){
+    function el(id){return document.getElementById(id);}
+    window.sipStatusPoll=function(){
+      fetch('/api/sip/status',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+        var dot=el('sipDot'), txt=el('sipStatusTxt'), col, msg;
+        if(!j.enabled){ col='#9aa0a6'; msg='Uitgeschakeld.'; }
+        else if(j.in_call){ col='#1769aa'; msg='Bezig met een live omroep' + (j.caller_ext?(' — toestel '+j.caller_ext):'') + '…'; }
+        else if(j.registered){ col='#2e7d32'; msg='Geregistreerd bij de SBC — bel '+(j.extension||'de extensie')+' om om te roepen.'; }
+        else if(j.running){ col='#f9a825'; msg='Verbinden met de SBC… (nog niet geregistreerd — controleer firewall/3CX)'; }
+        else if(!j.configured){ col='#9aa0a6'; msg='Nog niet volledig ingevuld.'; }
+        else { col='#c62828'; msg='Niet verbonden.'; }
+        dot.style.color=col; txt.textContent=msg;
+      }).catch(function(){});
+    };
+    window.sipSave=function(){
+      var body={
+        sip_enabled:el('sipEnabled').checked,
+        sip_extension:el('sipExt').value,
+        sip_auth_id:el('sipAuthId').value,
+        sip_auth_pass:el('sipAuthPass').value,
+        sip_registrar_host:el('sipReg').value,
+        sip_registrar_port:el('sipRegPort').value,
+        sip_sbc_host:el('sipSbc').value,
+        sip_sbc_port:el('sipSbcPort').value,
+        sip_max_secs:el('sipMax').value,
+        sip_gain:el('sipGain').value,
+        sip_allowed_exts:el('sipAllowed').value,
+        sip_intro:el('sipIntro').checked,
+        sip_outro:el('sipOutro').checked
+      };
+      var m=el('sipSaveMsg'); m.style.display='inline'; m.style.color='#4b7a12'; m.textContent='Opslaan…';
+      fetch('/admin/sip/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+        .then(function(r){return r.json();}).then(function(j){
+          el('sipAuthPass').value='';
+          m.textContent=j.ok?'Opgeslagen ✔':'Fout'; m.style.color=j.ok?'#4b7a12':'#c62828';
+          setTimeout(function(){m.style.display='none';},3000);
+          setTimeout(sipStatusPoll,1500);
+        }).catch(function(){ m.textContent='Fout'; m.style.color='#c62828'; });
+    };
+    window.sipTestConn=function(){
+      var box=el('sipConnRes'); box.style.display='block'; box.style.background='#fff8e1'; box.style.color='#7a5c00';
+      box.innerHTML='<span class="mi mi-sm" style="vertical-align:middle">autorenew</span> Testen… (max ~10 sec)';
+      fetch('/admin/sip/test_connection',{method:'POST'}).then(function(r){return r.json();}).then(function(j){
+        var ok=j.ok, reg=j.registered;
+        box.style.background = ok ? '#e8f5e9' : (reg===false ? '#fdecea' : '#fff8e1');
+        box.style.color      = ok ? '#1b5e20' : (reg===false ? '#b71c1c' : '#7a5c00');
+        var icon = ok ? 'check_circle' : (reg===false ? 'error' : 'warning');
+        box.innerHTML='<span class="mi mi-sm" style="vertical-align:middle">'+icon+'</span> '+(j.msg||'Onbekend resultaat')+(j.dns?('<br><span style="opacity:.7">Registrar DNS: '+j.dns+'</span>'):'');
+      }).catch(function(){ box.style.background='#fdecea'; box.style.color='#b71c1c'; box.textContent='Test mislukt.'; });
+    };
+    window.sipTest=function(){
+      if(!confirm('Nu een testomroep over de winkelspeakers afspelen?')) return;
+      var m=el('sipTestMsg'); m.style.display='inline'; m.style.color='#4b7a12';
+      m.textContent='Speelt af… (dempen → intro → test → outro)';
+      fetch('/admin/sip/test',{method:'POST'}).then(function(r){return r.json();}).then(function(j){
+        m.textContent=j.ok?'Testomroep gestart ✔':(j.error||'Fout'); m.style.color=j.ok?'#4b7a12':'#c62828';
+        setTimeout(function(){m.style.display='none';},6000);
+      }).catch(function(){ m.textContent='Fout'; m.style.color='#c62828'; });
+    };
+    sipStatusPoll(); setInterval(sipStatusPoll,5000);
+  })();
+  </script>
+</div>
+
 <div class="bpanel" data-panel="ip">
   <style>
   .ip-row{border:1px solid var(--stroke);border-radius:12px;background:#fff;padding:14px;margin-bottom:12px}
@@ -967,7 +1175,7 @@ Dit is een demonstratie met voorbeelddata.</textarea>
   <script>
   const IP_RULES = {};
   const USER_RULES = {};
-  const USERS_LIST = [{"u": "manager", "n": "Filiaalmanager"}, {"u": "servicebalie", "n": "Servicebalie"}];
+  const USERS_LIST = [{"u": "balie", "n": "Servicebalie"}];
   function ipFillDatalist(){
     var dl=document.getElementById('userDatalist'); if(!dl) return;
     dl.innerHTML=USERS_LIST.map(function(x){ return '<option value="'+x.u+'">'+x.n+'</option>'; }).join('');
@@ -1562,7 +1770,7 @@ function addTime(){const w=document.getElementById('timesWrap');const i=document
 })();
 </script>
   </div>
-  <div class="footer"><a href="#" class="ver-link" onclick="openChangelog();return false" title="Bekijk de changelog">v7.8.2</a> &middot; Beheerder (demo) &middot; PLUS Demo Audiosysteem</div>
+  <div class="footer"><a href="#" class="ver-link" onclick="openChangelog();return false" title="Bekijk de changelog">v7.17.0</a> &middot; Demo beheerder &middot; PLUS Audiosysteem</div>
 </div></div>
 
 <div id="mb" class="modal-backdrop" onclick="mbBackdropClick(event)">
@@ -1579,8 +1787,8 @@ function addTime(){const w=document.getElementById('timesWrap');const i=document
 <div id="userMenu" class="modal-backdrop" onclick="if(event.target===this)closeUserMenu()">
   <div class="modal" style="max-width:400px;text-align:center">
     <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:18px">
-      <div style="width:74px;height:74px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800">B</div>
-      <div style="font-size:18px;font-weight:800;color:var(--green-dark)">Beheerder (demo)</div>
+      <div style="width:74px;height:74px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800">D</div>
+      <div style="font-size:18px;font-weight:800;color:var(--green-dark)">Demo beheerder</div>
       
       <div><span class="rbadge rbadge-admin">admin</span> <span class="sbadge sbadge-local">local</span></div>
     </div>

@@ -1,4 +1,6 @@
-<script src="brands.js?v=6"></script><script src="mock.js?v=6"></script>
+<meta charset="utf-8">
+<script src="brands.js?v=7"></script>
+<script src="mock.js?v=7"></script>
 
 <title>PLUS Audiosysteem</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -377,9 +379,38 @@ a,button{-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
+/* Tablet staand (o.a. Zebra CC6000 10" aan de servicebalie, ±800×1280):
+   grotere tegels, tekst en aanraakknoppen, en de volle breedte/hoogte benutten */
+@media (min-width:700px) and (max-width:1100px) and (orientation:portrait){
+  body{font-size:16.5px}
+  .wrap{padding:16px}
+  .card{width:100%}
+  .tabs a{min-height:48px;padding:12px 18px;font-size:15px}
+  .pill,.topright a,.topright button{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  label:has(#ttsOutro) + div .btn{min-height:64px;font-size:18px;padding:0 30px}
+  h1{font-size:28px}
+  .card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .card-grid .card-item{padding:22px;display:flex;flex-direction:column;justify-content:space-between;min-height:250px}
+  .card-grid .card-item .material-symbols-outlined{font-size:84px!important}
+  .card-grid .card-item > div[style*="font-weight:700"]{font-size:19px;line-height:1.3}
+  .card-grid .card-item .btn{min-height:64px;font-size:18px}
+  .card-grid .preset-tile-icon{min-height:220px;justify-content:center}
+  .card-grid .preset-tile-icon > div[style*="font-size:12px"]{font-size:16px!important}
+  .btn,.btn-sm{min-height:52px}
+  .input,select{min-height:56px;font-size:17px}
+  #ttsText{min-height:240px;font-size:20px;line-height:1.45}
+  .row .col[style*="max-width:680px"]{max-width:none!important}
+  #ttsPreroll,#ttsOutro{width:26px;height:26px;accent-color:var(--red)}
+  label:has(#ttsPreroll),label:has(#ttsOutro){font-size:17px!important;min-height:44px}
+  .vol-wrap{max-width:none!important}
+  .vol-card,.pr-chan,.pr-now,.sp-player,.sp-explicit,[data-panel="spotify"] .sp-brandbar,[data-panel="spotify"] .vol-card{max-width:none!important}
+  .np-card{width:min(560px,94vw);padding:36px 30px}
+  .np-name{font-size:30px}
+  .np-stop{min-height:76px;font-size:22px}
+}
 </style>
 
-<style id="brandvars">:root{--red:#80bd1d;--red-dark:#6aa018;--red-glow:rgba(128,189,29,0.30);--gold:#227647;--gold-dim:rgba(34,118,71,0.12);--green-dark:#115013;--btn-radius:24px 24px 24px 4px;--on-primary:#ffffff;--accent-soft:#eaf4d8;}.chip:has(input:checked){background:#eaf4d8}.pr-lockup img{height:.9em;width:auto;display:block}</style>
+<style id="brandvars">:root{--red:#80bd1d;--red-dark:#6aa018;--red-glow:rgba(128,189,29,0.30);--gold:#227647;--gold-dim:rgba(34,118,71,0.12);--green-dark:#115013;--btn-radius:24px 24px 24px 4px;--on-primary:#ffffff;--accent-soft:#eaf4d8;}.chip:has(input:checked){background:#eaf4d8}.pr-lockup img{height:.9em;width:auto;display:block}body{background:#80bd1d url(static/plus_bg.jpg) center center/cover no-repeat fixed}.card{box-shadow:0 20px 55px rgba(0,0,0,.22)}@media(max-width:720px){body{background-attachment:scroll}.wrap{padding:0}.card{width:100%;border-radius:22px 22px 0 0;margin-top:14px}}</style>
 <div class="wrap"><div class="card">
   <div class="topbar">
     <div class="topbar-logo">
@@ -399,7 +430,7 @@ a,button{-webkit-tap-highlight-color:transparent}
     </div>
     <div class="topright">
       
-        <span class="pill pill-user" onclick="openUserMenu()" style="cursor:pointer" title="Mijn profiel">Beheerder (demo)</span>
+        <span class="pill pill-user" onclick="openUserMenu()" style="cursor:pointer" title="Mijn profiel">Demo beheerder</span>
         <a class="pill" href="login.html">Uitloggen</a>
       
     </div>
@@ -419,7 +450,7 @@ a,button{-webkit-tap-highlight-color:transparent}
     
     
     <a href="#"><span class="mi">account_circle</span> Mijn profiel</a>
-    <a href="login.html" style="border-color:#f1b7b0;color:#c62828"><span class="mi">logout</span> Uitloggen (Beheerder (demo))</a>
+    <a href="login.html" style="border-color:#f1b7b0;color:#c62828"><span class="mi">logout</span> Uitloggen (Demo beheerder)</a>
     
   </div>
   <div class="card-body">
@@ -447,10 +478,10 @@ a,button{-webkit-tap-highlight-color:transparent}
   <span class="mi">search</span>
   <input id="userSearch" type="search" placeholder="Zoek op naam, gebruikersnaam of groep…" oninput="filterUsers()">
 </div>
-<div class="user-grid" id="userGrid"><div class="user-card" data-search="beheerder (demo) demo admin local">
+<div class="user-grid" id="userGrid"><div class="user-card" data-search="demo beheerder demo admin local">
           <div class="uc-head">
             <div style="min-width:0">
-              <div class="uc-name">Beheerder (demo)</div>
+              <div class="uc-name">Demo beheerder</div>
               <div class="uc-user mono">demo</div>
             </div>
             <span class="rbadge rbadge-admin">admin</span>
@@ -464,19 +495,19 @@ a,button{-webkit-tap-highlight-color:transparent}
             <span>Presets: <strong>Alle</strong></span>
           </div>
           <div class="uc-foot">
-            <span class="help" style="font-size:12px">Laatste login: 2026-08-01 19:49:31</span>
+            <span class="help" style="font-size:12px">Laatste login: 2026-11-29 18:35:55</span>
             <div class="uc-actions">
-              <a class="btn btn-sm btn-inline" href="#" style="width:auto"><span class="mi">edit</span> Bewerken</a>
+              <a class="btn btn-sm btn-inline" href="edit_user.html" style="width:auto"><span class="mi">edit</span> Bewerken</a>
               <form method="post" action="#" onsubmit="return confirm('Gebruiker demo verwijderen?')" style="margin:0">
                 <button class="btn btn-sm btn-danger btn-inline" type="submit" title="Verwijderen" style="width:auto"><span class="mi">delete</span></button>
               </form>
             </div>
           </div>
-        </div><div class="user-card" data-search="filiaalmanager manager user local">
+        </div><div class="user-card" data-search="servicebalie balie user local">
           <div class="uc-head">
             <div style="min-width:0">
-              <div class="uc-name">Filiaalmanager</div>
-              <div class="uc-user mono">manager</div>
+              <div class="uc-name">Servicebalie</div>
+              <div class="uc-user mono">balie</div>
             </div>
             <span class="rbadge rbadge-user">user</span>
           </div>
@@ -489,35 +520,10 @@ a,button{-webkit-tap-highlight-color:transparent}
             <span>Presets: <strong>Alle</strong></span>
           </div>
           <div class="uc-foot">
-            <span class="help" style="font-size:12px">Laatste login: 2026-08-01 19:00:00</span>
+            <span class="help" style="font-size:12px">Laatste login: 2026-11-29 18:35:09</span>
             <div class="uc-actions">
-              <a class="btn btn-sm btn-inline" href="#" style="width:auto"><span class="mi">edit</span> Bewerken</a>
-              <form method="post" action="#" onsubmit="return confirm('Gebruiker manager verwijderen?')" style="margin:0">
-                <button class="btn btn-sm btn-danger btn-inline" type="submit" title="Verwijderen" style="width:auto"><span class="mi">delete</span></button>
-              </form>
-            </div>
-          </div>
-        </div><div class="user-card" data-search="servicebalie servicebalie user local">
-          <div class="uc-head">
-            <div style="min-width:0">
-              <div class="uc-name">Servicebalie</div>
-              <div class="uc-user mono">servicebalie</div>
-            </div>
-            <span class="rbadge rbadge-user">user</span>
-          </div>
-          <div class="uc-meta">
-            <span class="sbadge sbadge-local">local</span>
-          </div>
-          <div class="uc-rights">
-            <span>Volume <span class="mi mi-sm" style="color:#4b7a12">check</span></span>
-            <span>Text to Speech <span class="mi mi-sm" style="color:#4b7a12">check</span></span>
-            <span>Presets: <strong>Geen</strong></span>
-          </div>
-          <div class="uc-foot">
-            <span class="help" style="font-size:12px">Laatste login: 2026-08-01 19:00:00</span>
-            <div class="uc-actions">
-              <a class="btn btn-sm btn-inline" href="#" style="width:auto"><span class="mi">edit</span> Bewerken</a>
-              <form method="post" action="#" onsubmit="return confirm('Gebruiker servicebalie verwijderen?')" style="margin:0">
+              <a class="btn btn-sm btn-inline" href="edit_user.html" style="width:auto"><span class="mi">edit</span> Bewerken</a>
+              <form method="post" action="#" onsubmit="return confirm('Gebruiker balie verwijderen?')" style="margin:0">
                 <button class="btn btn-sm btn-danger btn-inline" type="submit" title="Verwijderen" style="width:auto"><span class="mi">delete</span></button>
               </form>
             </div>
@@ -571,7 +577,7 @@ function filterUsers(){
   </form>
 </div>
   </div>
-  <div class="footer"><a href="#" class="ver-link" onclick="openChangelog();return false" title="Bekijk de changelog">v7.8.2</a> &middot; Beheerder (demo) &middot; PLUS Demo Audiosysteem</div>
+  <div class="footer"><a href="#" class="ver-link" onclick="openChangelog();return false" title="Bekijk de changelog">v7.17.0</a> &middot; Demo beheerder &middot; PLUS Audiosysteem</div>
 </div></div>
 
 <div id="mb" class="modal-backdrop" onclick="mbBackdropClick(event)">
@@ -588,8 +594,8 @@ function filterUsers(){
 <div id="userMenu" class="modal-backdrop" onclick="if(event.target===this)closeUserMenu()">
   <div class="modal" style="max-width:400px;text-align:center">
     <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-bottom:18px">
-      <div style="width:74px;height:74px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800">B</div>
-      <div style="font-size:18px;font-weight:800;color:var(--green-dark)">Beheerder (demo)</div>
+      <div style="width:74px;height:74px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800">D</div>
+      <div style="font-size:18px;font-weight:800;color:var(--green-dark)">Demo beheerder</div>
       
       <div><span class="rbadge rbadge-admin">admin</span> <span class="sbadge sbadge-local">local</span></div>
     </div>

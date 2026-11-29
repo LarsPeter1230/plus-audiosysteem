@@ -1,6 +1,6 @@
 <meta charset="utf-8">
-<script src="brands.js?v=7"></script>
-<script src="mock.js?v=7"></script>
+<script src="brands.js?v=9"></script>
+<script src="mock.js?v=9"></script>
 
 <title>PLUS Audiosysteem</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -605,7 +605,7 @@ const SHOW_PLAYING_POPUP = true;
 let _npActive=false, _npHideTimer=null, _npEs=null, _npSeen=false, _npShownAt=0, _npPoll=null;
 const NP_MAX_WAIT_MS=8000;   // popup nooit langer laten staan als er nóóit geluid kwam
 
-const PRESET_VARIANTS = {"1": [{"label": "Engelse versie", "preset": 10}], "2": [{"label": "Met naam", "text": "Attentie {naam}, slijterij.", "names": 1}], "3": [{"label": "Met naam", "text": "Attentie {naam}, voor assistentie bij de emballage-automaat alstublieft.", "names": 1}], "4": [{"label": "Met namen", "text": "Attentie {naam} en {naam2}, winkelwagens aanvullen alstublieft.", "names": 2}], "5": [{"label": "Kassa 2", "text": "Attentie, medewerker voor kassa 2 alstublieft."}, {"label": "Kassa 3", "text": "Attentie, medewerker voor kassa 3 alstublieft."}, {"label": "Servicebalie", "text": "Attentie, medewerker voor de servicebalie alstublieft."}], "6": [{"label": "Met naam", "text": "Attentie {naam}, voor de broodafdeling alstublieft.", "names": 1}], "13": [{"label": "Kassa 2 opent", "text": "Beste klanten, kassa 2 opent voor u. U mag uw producten alvast op de band leggen."}, {"label": "Kassa 3 opent", "text": "Beste klanten, kassa 3 opent voor u. U mag uw producten alvast op de band leggen."}]};
+const PRESET_VARIANTS = {"1": [{"label": "Engelse versie", "text": "Dear customers, in a few moments our store will be closing. We kindly ask you to make your way to the checkout. We wish you a pleasant evening and hope to see you again soon."}], "2": [{"label": "Attentie Sam", "text": "Attentie Sam, slijterij."}, {"label": "Andere naam", "text": "Attentie {naam}, slijterij.", "names": 1}], "3": [{"label": "Met naam", "text": "Attentie {naam}, voor assistentie bij de emballage-automaat alstublieft.", "names": 1}], "4": [{"label": "Met namen", "text": "Attentie {naam} en {naam2}, winkelwagens aanvullen alstublieft.", "names": 2}], "5": [{"label": "Kassa 2", "text": "Attentie, een medewerker voor kassa 2 alstublieft."}, {"label": "Kassa 3", "text": "Attentie, een medewerker voor kassa 3 alstublieft."}, {"label": "Servicebalie", "text": "Attentie, een medewerker voor de servicebalie alstublieft."}], "6": [{"label": "Met naam", "text": "Attentie {naam}, voor de broodafdeling alstublieft.", "names": 1}], "13": [{"label": "Kassa 2 opent", "text": "Beste klanten, kassa 2 opent voor u. U mag uw producten alvast op de band leggen."}, {"label": "Kassa 3 opent", "text": "Beste klanten, kassa 3 opent voor u. U mag uw producten alvast op de band leggen."}]};
 const FORCE_TABLET = false;
 function npReset(){
   document.getElementById('npLabel').textContent='Nu aan het afspelen';
@@ -961,7 +961,7 @@ document.addEventListener('keydown',function(e){
 });
 </script>
   </div>
-  <div class="footer"><a href="#" class="ver-link" onclick="openChangelog();return false" title="Bekijk de changelog">v7.17.0</a> &middot; Demo beheerder &middot; PLUS Audiosysteem</div>
+  <div class="footer"><a href="#" class="ver-link" onclick="openChangelog();return false" title="Bekijk de changelog">v7.18.0</a> &middot; Demo beheerder &middot; PLUS Audiosysteem</div>
 </div></div>
 
 <div id="mb" class="modal-backdrop" onclick="mbBackdropClick(event)">

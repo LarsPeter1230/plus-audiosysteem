@@ -1,6 +1,6 @@
 <meta charset="utf-8">
-<script src="brands.js?v=7"></script>
-<script src="mock.js?v=7"></script>
+<script src="brands.js?v=9"></script>
+<script src="mock.js?v=9"></script>
 
 <title>PLUS Audiosysteem</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -494,7 +494,7 @@ a,button{-webkit-tap-highlight-color:transparent}
       <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
         <div>
           <div class="label" style="margin:0">Huidige versie</div>
-          <div id="sysCurVer" style="font-size:20px;font-weight:800;color:var(--green-dark)">v7.17.0</div>
+          <div id="sysCurVer" style="font-size:20px;font-weight:800;color:var(--green-dark)">v7.18.0</div>
         </div>
         <div id="sysUpdInfo" class="help" style="margin:0;flex:1;min-width:180px">Klik op &laquo;Controleren&raquo; om te kijken of er een nieuwe versie is.</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -541,7 +541,7 @@ a,button{-webkit-tap-highlight-color:transparent}
           </label>
           <div class="help" style="margin-bottom:12px">Groot venster met presetnaam, icoon en Stop-knop &mdash; handig aan de servicebalie om een verkeerd gekozen omroep meteen te stoppen.</div>
           <div class="label">Versie</div>
-          <input class="input" type="text" name="version" value="v7.17.0">
+          <input class="input" type="text" name="version" value="v7.18.0">
         </div>
       </div>
       <div class="col">
@@ -604,7 +604,838 @@ a,button{-webkit-tap-highlight-color:transparent}
   <div class="bpanel" data-panel="mededeling">
     <div class="beheer-card">
       <h3>Changelog</h3>
-      <textarea class="input" name="announcement_text" style="min-height:220px"></textarea>
+      <textarea class="input" name="announcement_text" style="min-height:220px"># Omroepweb — PLUS
+
+
+
+
+
+
+## v7.18.0 — 2026-11-29
+
+### Preset bewerken: ook de keuzes in de popup
+- Op **Preset bewerken** staat nu rechts een kaart **&#34;Keuzes in de popup&#34;**: voeg keuzes toe, pas ze aan, zet ze in een andere volgorde of verwijder ze.
+- Per keuze kies je het soort: **vaste zin**, **met naam**, **met twee namen** of **een andere opname**. Namen zet je in de tekst met de knoppen **[naam]** en **[naam 2]**.
+- Je ziet meteen een **voorbeeld** van wat Emma zegt en kunt het **beluisteren** (alleen op je eigen apparaat, niet door de winkel).
+- Na **Keuzes opslaan** worden vaste zinnen direct klaargezet, zodat ze meteen starten.
+- Nieuwe, overzichtelijke indeling: links de preset zelf, rechts de keuzes, onderaan audio vervangen en verwijderen.
+- Kassa-teksten zeggen nu **&#34;Attentie, een medewerker voor …&#34;**.
+
+## v7.17.0 — 2026-11-29
+
+### Presets: kies wat er omgeroepen wordt
+- Bij **Slijterij, Kassa, Broodafdeling, Emballage, Winkelwagens, Extra kassa opent en Avond sluit** opent nu een keuzevenster: de **standaard opname**, of een omroep door **Emma**.
+- **Slijterij:** &#34;Attentie Sam, slijterij&#34; of een eigen naam. **Kassa:** een medewerker voor kassa 2, kassa 3 of de servicebalie. **Brood / Emballage:** met naam. **Winkelwagens:** met twee namen. **Extra kassa opent:** kassa 2 of 3. **Avond sluit:** ook de Engelse versie.
+- Vaste zinnen staan **vooraf klaar** en starten direct (⚡). Een ingevulde naam wordt op dat moment gemaakt (±2 s).
+- Emma-omroepen krijgen altijd de **preroll en outro**, net als de opnames.
+- De melding laat zien wat er gebeurt: **&#34;Bezig met genereren…&#34;** (muziek speelt door) → **&#34;Aan het omroepen&#34;** met voortgang en stopknop.
+- Op de telefoon een **keuzelijst**, op de tablet **twee kolommen** met grote Omroepen-knop. De servicebalie krijgt altijd de tabletweergave.
+- De groene rand boven de meldingen is weg.
+- **Avond sluit (Engels) nu door Emma**, met dezelfde tekst als de oude Engelse opname. De losse preset &#34;Avond omroep engels&#34; is weg; de avond-automatisering speelt eerst de Nederlandse opname en daarna Emma in het Engels.
+- **Servicebalie-tablet (Zebra 10&#34;, staand):** grotere tegels, tekst en knoppen, en de hele breedte wordt benut.
+
+## v7.16.0 — 2026-11-29
+
+### Omroepen: altijd de goede stem, geen stilte meer
+- **Nieuwe standaardstem: Emma** (Edge, vrouw). Lukt Edge echt niet, dan spreekt **Pim** (Piper, offline) — de robotstem (eSpeak) is helemaal verwijderd.
+- **Geen robotstem meer door haperend internet:** Edge wordt tot 4× geprobeerd, en teksten die al eens zijn omgeroepen komen direct uit het geheugen.
+- **Geen lange stilte meer:** de omroep wordt eerst klaargemaakt terwijl de muziek gewoon doorspeelt. Pas dan gaat de muziek weg, begint de omroep meteen en komt na de laatste klank direct de muziek terug — zonder fade.
+- Intro, omroep en outro lopen nu als één geheel, zonder gaatjes ertussen.
+- Beheer → Text to Speech: keuze voor de Piper-stem (offline fallback). De Belgische stemmen Arnaud en Dena zijn verwijderd; keuze is nu Emma, Maarten of Colette.
+
+## v7.15.0 — 2026-10-19
+
+### Volumeschema, extra 22:00-stop &amp; slimmere herstart
+- **Volume per dagdeel:** ma-za 06:00 → 70%, 06:55 → 65%, 20:00 → 70%. Zondag 09:50 → 72%, 11:55 → 68%, 18:30 → 70%.
+- **Extra stop om 22:00:** als er dan nog muziek speelt volgt een korte omroep en gaat de muziek uit (doet niets als er al niets speelt). De bestaande uit-tijden blijven gelijk.
+- **Slimmere herstart:** &#39;s avonds zet een herstart de muziek niet meer vanzelf aan; de ochtend-automatisering zet PLUS Radio weer aan (ma-za 06:00, zo 09:50).
+
+## v7.14.1 — 2026-10-19
+
+### Mobiele achtergrond: volle breedte behouden
+- De huisstijl-achtergrond maakte de inhoud op mobiel te smal. Opgelost: de kaart gebruikt op mobiel weer de **volledige breedte** (geen zijmarges), met **afgeronde bovenhoeken** en een klein stukje groene textuur bovenaan — netjes, zonder breedteverlies.
+
+## v7.14.0 — 2026-10-19
+
+### Huisstijl-achtergrond app-breed
+- De app heeft nu een **app-brede PLUS-achtergrond**: de groene PLUS-textuur achter de witte inhoudskaart, die daardoor netjes “zweeft”.
+- Werkt ook **net op mobiel**: de kaart krijgt daar een kleine groene marge + afgeronde hoeken i.p.v. rand-tot-rand.
+- **Per huisstijl instelbaar:** de achtergrond hangt aan het merk-thema (PLUS heeft de groene textuur; Albert Heijn/Jumbo houden hun egale achtergrond). Eenvoudig te wijzigen via één veld per merk.
+
+## v7.13.3 — 2026-10-19
+
+### Afgeronde volumeknoppen
+- De knoppen **+, −, Mute** en **aan/uit** bij PLUS Radio en Spotify hebben nu een **gewone, ronde knopvorm** in plaats van de puntige “blad”-hoek. De indeling blijft verder precies hetzelfde.
+
+## v7.13.2 — 2026-10-19
+
+### Omroepstem hersteld
+- De **computerstem van de omroep** klonk de laatste tijd blikkerig/robotachtig in plaats van de normale, natuurlijke stem. Dat is verholpen — omroepen klinken weer zoals vanouds.
+- *Technisch:* de online-spraakdienst was door een wijziging bij de leverancier tijdelijk onbereikbaar, waardoor de app automatisch terugviel op een eenvoudige reservestem. De spraakcomponent (edge-tts) is bijgewerkt (7.2.8 → 7.3.1).
+
+## v7.13.1 — 2026-09-29
+
+### Interne API mag altijd expliciete nummers afspelen
+- Nummers die je **via de app zelf** afspeelt of in de wachtrij zet (Muziek → Spotify, automatiseringen, webhooks) worden **nooit** overgeslagen omdat ze expliciet zijn — ook niet als de explicit-schakelaar aanstaat.
+- Het overslaan van expliciete nummers geldt vanaf nu **alleen voor een externe cast** (iemand die met de eigen telefoon naar de winkelspeaker cast). Uitzonderingen per casternaam blijven daarnaast gewoon werken.
+
+
+## v7.13.0 — 2026-09-29
+
+### Expliciete nummers: aan/uit + uitzonderingen per persoon
+- Onder **Beheer → Spotify** staat nu een kaart **Expliciete nummers**. Daar zet je het automatisch overslaan van als *expliciet* gemarkeerde Spotify-nummers **aan of uit**.
+- Je kunt **uitzonderingen** opgeven: casters die expliciete nummers **wél** mogen afspelen. Vul de naam in zoals die onder *&#34;gecast door&#34;* en in de historie verschijnt (de Spotify-accountnaam); hoofd-/kleine letters maken niet uit.
+- **Let op:** het overslaan staat vanaf deze versie standaard **UIT**. Wil je expliciete nummers (weer) laten overslaan, zet de schakelaar dan aan onder Beheer → Spotify.
+
+
+## v7.12.0 — 2026-08-24
+
+### Spotify Automix / desktop-omgeving verwijderd
+- De experimentele **Automix-bron** (de Spotify-desktop-app op de VM met eigen GUI/RDP-omgeving) is volledig **verwijderd**. Die bron werd niet gebruikt en gaf onnodige complexiteit.
+- Spotify blijft gewoon werken via **go-librespot** (&#34;PLUS Demo&#34;): casten met je eigen account, zoeken, afspelen, wachtrij en volume — ongewijzigd.
+- De **bron-schakelaar** en de Automix-transportknoppen in de Spotify-tab zijn weg; in de Automatiseringen is de actie &#34;Bron kiezen&#34; vervallen.
+- Op de VM zijn de desktop-onderdelen (Xvfb/openbox/x11vnc/Spotify-app) en de RDP-toegang (xrdp) opgeruimd.
+
+## v7.11.1 — 2026-08-21
+
+### Spotify Connect werkt weer — met je eigen account
+- Iedereen kan weer met **zijn eigen telefoon en Spotify-account** casten naar de winkelspeaker. Spotify had het Connect-protocol gewijzigd waardoor verbinden mislukte (foutmelding “missing blob”); de Spotify-speler (go-librespot) is bijgewerkt naar 0.9.0.
+
+### Nieuwe knop: “Spotify fixen”
+- De knop “Spotify herstarten” heet nu **“Spotify fixen”** en lost de meeste Spotify-problemen **automatisch** op: hij herstart de speler, vraagt of het werkt, kijkt zo nodig in de logs en werkt de speler zelf bij. Een **live-scherm in Spotify-stijl** toont precies wat er gebeurt. (alleen beheerders)
+
+### Overig
+- De **Spotify-bron-schakelaar** (omroepweb ↔ Automix) is nu alleen zichtbaar voor beheerders.
+- De VM start voortaan **elke ochtend automatisch opnieuw op** (ma–za 06:00, zondag 10:00) voor een frisse start bij winkelopening.
+
+## v7.10.3 — 2026-08-09
+
+### Reclame wekt PLUS Radio niet meer in de avondstand
+- Nadat de avond-automatisering de muziek uit heeft gezet, laten **radio-reclames** PLUS Radio nu met rust — de winkel blijft stil tot de ochtend-automatisering alles weer aanzet. (Overdag werkt reclame-demping gewoon zoals altijd.)
+
+## v7.10.2 — 2026-08-09
+
+### Volumeschuif regelt nu de juiste bron
+- Staat de bron op **Automix (desktop)**, dan stelt de Spotify-volumeschuif nu het **Automix-volume** in (voorheen deed hij niets omdat hij alleen de omroepweb-Spotify regelde). Op de bron **omroepweb** werkt hij zoals altijd.
+
+## v7.10.1 — 2026-08-09
+
+### Reclame onderbreekt Automix niet meer
+- Staat de winkelbron op **Automix (desktop)**, dan laten PLUS Radio-**reclames** de Automix nu ongemoeid doorspelen (ze komen er niet meer doorheen). Op de bron **omroepweb** werkt reclame zoals altijd.
+- Omroepen (preset/TTS/live omroep) dempen de Automix uiteraard nog wél.
+
+## v7.10.0 — 2026-08-09
+
+### Spotify Automix op de winkel-VM
+- Nieuwe Spotify-bron: de **desktop-app met Automix** (naadloze overgangen), die rechtstreeks op de winkel-VM speelt.
+- In de **Spotify-tab** kies je nu de bron: **omroepweb** (zoals altijd) of **Automix (desktop)**. Bij Automix verschijnen vorige/play-pauze/volgende-knoppen — bediening zonder RDP.
+- **Omroep gaat altijd voor:** presets, TTS, live omroep (321) en reclame dempen nu óók de Automix-bron, net als de gewone Spotify.
+- **Automatiseringen:** nieuwe Spotify-actie **&#34;Bron kiezen&#34;** (omroepweb ↔ Automix).
+- Toegang tot de winkel-VM op afstand via **Extern bureaublad (RDP)**; in die sessie is ook **omroepweb** en de Spotify-app te openen.
+- Onder de motorkap: audio-processen draaien op eigen CPU-kernen zodat de muziek niet hapert.
+
+## v7.9.6 — 2026-08-03
+
+### Live omroep: extensie-bereiken
+- Bij toegestane extensies kun je nu ook **bereiken** invullen, bijv. `301-309, 101, 103-105` (301 t/m 309, plus 101, plus 103 t/m 105).
+
+## v7.9.5 — 2026-08-03
+
+### Live omroep: toegestane extensies
+- Onder Beheer → Live omroep kun je nu invullen welke **toestellen** mogen omroepen (leeg = alle interne toestellen).
+- Een **buitenlijn wordt altijd geweigerd** (alles met meer dan 3 cijfers), ook al staat &#39;ie in de lijst.
+
+## v7.9.4 — 2026-08-03
+
+### Live omroep: minder vertraging
+- baresip&#39;s afspeel- en jitterbuffer verkleind (LAN) zodat je stem met veel minder vertraging uit de speakers komt.
+
+## v7.9.3 — 2026-08-03
+
+### Live omroep: beller nu hoorbaar (codec-fix)
+- De eenrichtings-stiltebron was 8 kHz terwijl 3CX G722 (16 kHz) koos → de audio-opzet faalde en het gesprek viel weg (je hoorde jezelf niet). Nu een ALSA-null-bron die zich aan elke codec-rate aanpast.
+
+## v7.9.2 — 2026-08-03
+
+### Live omroep: geen beltoon meer in de winkel + volume-regelaar
+- De **beltoon** van een inkomend gesprek (het &#34;incoming call&#34;-geluid) gaat nu naar een null-sink i.p.v. de speakers — de winkel hoort pas iets vanaf de intro.
+- Nieuwe **volume-regelaar** onder Beheer → Live omroep om het geluid van de beller over de speakers bij te stellen (0–200%, 100% = normaal).
+
+## v7.9.1 — 2026-08-03
+
+### Live omroep: melding bij de balie + wie roept om
+- Registratie werkt nu (firewall opgelost): 3CX antwoordt met **200 OK**. Statusdetectie robuust gemaakt (uitlezen via reginfo).
+- **Logboek** houdt bij wélk toestel heeft omgeroepen (start + einde).
+- **Melding met stopknop** die tijdens een live omroep meteen in beeld springt met het **toestelnummer** — aan/uit per account via een vinkje bij **Gebruiker bewerken → Live omroep-melding** (standaard aan voor de servicebalie).
+
+## v7.9.0 — 2026-08-03
+
+### Live omroep via de telefoon (3CX / SIP)
+- Nieuw Beheer-kopje **Live omroep**: bel vanaf een 3CX-toestel het ingestelde extensienummer en roep **live over de winkelspeakers** om.
+- Bij opnemen: muziek (Spotify / PLUS Radio / reclame) dempt automatisch → **intro** → jouw stem live → ophangen → **outro** → muziek terug.
+- Instelbaar en later aanpasbaar: extensie, auth-ID/wachtwoord, registrar, SBC (outbound proxy), poorten, max-omroepduur, intro/outro.
+- **Verbindings-/registratietest** (zegt precies wat er misgaat: SBC onbereikbaar, geweigerd of gelukt) en een **testomroep** om de audio te beluisteren zonder te bellen.
+
+## v7.8.7 — 2026-08-02
+
+### Reclame-bijsnijding past zich aan elke reclame aan
+- De reclame-over-Spotify herkent de spot nu als het **langste geluidssegment** tussen de stiltes, i.p.v. een vast tijdvenster. Zo wordt de **PLUS-muziek vóór (en ná) de reclame altijd weggeknipt**, ongeacht de (per dag wisselende) lengte en timing. Ook kortere transitie-stiltes (~0,5s) worden nu herkend.
+## v7.8.6 — 2026-08-02
+
+### Visualizer bij de Spotify-speler
+- De visualizer staat nu ook **bovenaan de Spotify-speler** (net als bij PLUS Radio), in Spotify-groen. Beweegt mee zolang Spotify speelt.
+## v7.8.5 — 2026-08-02
+
+### Visualizer in huisstijl-kleur
+- De visualizer gebruikt nu de **huisstijl-accentkleur** i.p.v. rood: op PLUS **groen**, op Albert Heijn blauw, op Jumbo geel (past zich automatisch aan het gekozen thema aan).
+## v7.8.4 — 2026-08-02
+
+### PLUS Radio-visualizer + mooiere balken
+- De **live visualizer staat nu ook op de PLUS Radio-tab** (bovenaan de nu-speelt-kaart), naast de EQ &amp; Visualizer-tab.
+- Visualizer **vernieuwd**: afgeronde staven met kleurverloop, **peak-caps** en een snellere/vloeiendere reactie.
+## v7.8.1 — 2026-08-01 20:30
+
+### Generiek + demo + screenshots
+- **Winkel-specifieke waarden uit de code** (Spotify-huisaccount, apparaatnaam, callback-domein, streamer-IP) → nu per installatie via onboarding/instellingen. De publieke code bevat geen Demo-gegevens meer.
+- **Demo/laptop-modus** poll&#39;t geen streamer meer (geen foutmeldingen zonder winkelhardware).
+- **Echte screenshots** toegevoegd aan de documentatie.
+## v7.8.0 — 2026-08-01 20:00
+
+### Onboarding-wizard + demo + opschoning
+- **Eerste-keer-wizard** voor een nieuwe installatie: beheerder aanmaken, huisstijl &amp; locatie, **audio in/uitgang kiezen én testen** (toon afspelen + line-in-niveau), PLUS Radio en Spotify/SSO. Werkt op VM én Pi.
+- **Demo-optie**: audio via dit apparaat (laptop) zonder winkelhardware.
+- **Commercial-omroepknoppen verwijderd** (werden niet gebruikt) — de automatische reclame tussen de nummers blijft.
+## v7.7.3 — 2026-08-01 19:00
+
+### Updaten met één knop + open installatie
+- **Beheer → Algemeen → Systeem &amp; updates**: controleer op updates en werk met één klik bij naar de laatste versie van GitHub. De app herstart automatisch — geen console meer nodig.
+- **Installeren op een verse Ubuntu-machine (VM of Pi) met één commando** (publieke installer).
+- Versie komt nu uit de code (`VERSION`-bestand), dus na een update klopt de weergegeven versie overal.
+## v7.7.2 — 2026-08-01 18:20
+
+### EQ &amp; Visualizer als 3e subtab onder Muziek
+- Nu een **derde subtab** onder **Muziek**: PLUS RADIO &amp;middot; Spotify &amp;middot; **EQ &amp; Visualizer** (i.p.v. een aparte pagina).
+- Zelfde verbeteringen: dB-waarden per band, presets (Vlak/Bas/Warm/Helder/Spraak/Loudness), echte PLUS Radio-visualizer (tik om te starten) + meebewegende Spotify-animatie.
+## v7.7.1 — 2026-08-01 18:00
+
+### EQ &amp; Visualizer: eigen pagina, duidelijker + werkend
+- Verplaatst naar een **eigen tabblad &#34;EQ&#34;** (naast Muziek) i.p.v. onder de Muziek-tabs.
+- **EQ duidelijker**: per band een **dB-waarde** (0 dB = onbewerkt, ±12 dB), plus **presets** om uit te kiezen (Vlak, Bas, Warm, Helder, Spraak, Loudness).
+- **Visualizer werkend**: PLUS Radio = echte frequentiebalken uit de stream (tik één keer om te starten). Spotify beweegt mee zolang het speelt (Spotify geeft z&#39;n audiodata niet vrij — hun analyse-API is afgesloten — dus dat is een nette animatie i.p.v. echte FFT).
+## v7.7.0 — 2026-08-01 17:20
+
+### EQ &amp; Visualizer (Spotify + PLUS Radio)
+- Nieuw kopje **EQ &amp; Visualizer** onder **Muziek → PLUS Radio** en **Muziek → Spotify**.
+- **10-bands EQ** die alleen de uitvoer van die bron naar de versterker regelt (Spotify via alsaequal, PLUS Radio via de ffmpeg-keten) — **presets/TTS blijven onaangeroerd**. Vlak = 50 per band; met &#34;Vlak&#34; reset je.
+- **Live visualizer**: PLUS Radio toont echte frequentiebalken (uit de stream), Spotify beweegt mee op de nummer-analyse (beats/loudness). Elke tab toont zijn eigen bron.
+## v7.6.2 — 2026-08-01 17:00
+
+### Reclame-uitsnede + volume gecorrigeerd
+- **PLUS Radio-muziek vóór de reclame gaat er nu ook af**: de opname bevat vaak nog winkelmuziek + een korte stilte vóór de spot; de reclame is het blok ná die laatste stilte. Die aanloop wordt weggeknipt, dus je hoort geen muziek meer vóór de reclame.
+- **Afspeelvolume terug naar normaal**: de reclame speelt weer op winkelniveau (matcht PLUS Radio) i.p.v. veel te hard. De **normalisatie (luider maken) geldt nu alleen voor de mp3-download**, niet voor het afspelen in de winkel.
+## v7.6.1 — 2026-08-01 16:30
+
+### Opgenomen reclame netjes bijgesneden + luider
+- De reclame-opname wordt nu **automatisch bijgesneden**: de stilte vóór de spot en de stilte/​PLUS Radio-muziek erná gaan eraf (grenzen via stiltedetectie). Zo begint zowel het afspelen tussen de nummers als de **download** meteen bij de reclame — geen lange stilte meer aan het begin en geen muziekstukje aan het eind.
+- De opname wordt **op niveau gebracht** (loudnorm): de lijn-in staat erg zacht; de mp3-download en het afspelen klinken nu op normale sterkte i.p.v. veel te stil.
+## v7.6.0 — 2026-08-01 15:30
+
+### Spotify eigen kopje + reclame-opnames bewaren
+- **Beheer opgeschoond**: alle losse **Pi/​Volume-instellingen** zijn weg. Spotify heeft nu een **eigen tabblad** (met Spotify-logo) met de bediening-schakelaar, &#34;speler herstarten&#34;, de Web API-koppeling én de **reclame-over-Spotify-schakelaars** (dempen + tussen-de-nummers) met de reclame-downloads.
+- **Laatste 2 opgenomen reclames** worden bewaard en zijn onder **Beheer → PLUS Radio** als mp3 te **downloaden** door de beheerder.
+- **Soepeler hervatten na een reclame**: minder stilte vóór de reclame en het volgende nummer speelt netjes **vanaf het begin** door (niet meer midden in de intro).
+## v7.5.2 — 2026-08-01 14:30
+
+### Zachtere omroepen + reclame-verfijning
+- **Presets en TTS faden nu zacht in en uit**: de muziek (PLUS Radio én Spotify) zakt geleidelijk weg vóór een omroep en komt daarna weer soepel omhoog — niet meer abrupt aan/uit.
+- **Subtiele melding in de Spotify-speler**: staat er een reclame klaar voor na het huidige nummer, dan verschijnt *&#34;Na dit nummer volgt een reclame&#34;* in de speler.
+- **Geen PLUS Radio meer tussendoor**: tijdens het afspelen van een klaargezette reclame houdt de RCA-automatiek zich stil, zodat PLUS Radio er niet meer middenin aangaat.
+## v7.5.1 — 2026-08-01 13:15
+
+### Reclame tússen de nummers (experimenteel, herzien)
+- De reclame-over-Spotify-functie speelt nu **tussen twee nummers** i.p.v. midden in een nummer: de app neemt de reclame compleet op en speelt &#39;m af bij de **eerstvolgende Spotify-nummerovergang** (Spotify pauzeert kort → reclame → volgend nummer). **Nooit meer midden in een nummer.**
+- Bij het begin van Spotify onderbreken we niets meer; de opname wordt na afspelen weer verwijderd.
+## v7.5.0 — 2026-08-01 12:30
+
+### Reclame compleet over Spotify (experimenteel, standaard UIT)
+- Nieuw onder **Beheer → PLUS Radio**: “Reclame **compleet** over Spotify afspelen”. De app neemt de lijn-in continu op in een korte **geheugenbuffer** en speelt een reclame — **inclusief het begin dat je normaal mist** door de streamer-vertraging — vertraagd over Spotify af.
+- **Niets wordt bewaard**: de opname zit alleen in het geheugen en is direct na afspelen weg.
+- Zet &#39;m aan op een **rustig moment** om te testen; de reclame klinkt ~4s verschoven maar volledig.
+## v7.4.2 — 2026-08-01 11:50
+
+### PLUS Radio — herkenning &amp; commercials
+- **Betere nummerherkenning**: wordt een nummer niet meteen herkend, dan probeert Shazam het nu **meerdere keren** (op verschillende momenten in het nummer). Zo krijgen meer nummers automatisch de juiste artiest en albumhoes.
+- **Commercials** tonen nu het **PLUS-blad** als albumhoes — in “Nu op PLUS Radio” én bij de afgespeelde nummers.
+## v7.4.1 — 2026-08-01 03:20
+
+### Streamer herstarten-knop
+- In **Beheer → PLUS Radio** staat nu een knop **“Streamer herstarten”** met een duidelijke **LET OP**-melding: de muziek valt ~30&amp;ndash;60 seconden weg en de playlist begint opnieuw vanaf het begin. Handig als de streamer hapert.
+## v7.4.0 — 2026-08-01 03:00
+
+### Commercials handmatig omroepen
+- Onder de zender-knoppen (Plus Main/Plus Easy) op de **Muziek**-pagina kun je nu **commercials handmatig laten omroepen** met een knop.
+- In **Beheer → PLUS Radio** stel je zelf in wélke spots een knop krijgen en geef je ze een **eigen naam**. Met een **Test**-knop hoor je welke spot bij een bestand hoort.
+- Nieuw recht **“Commercials handmatig omroepen”** per medewerker; standaard aan.
+## v7.3.2 — 2026-08-01 02:15
+
+### 🎉 Confetti is terug
+- Bij elke **nieuwe versie (fix of update)** verschijnt de changelog nu weer vanzelf, mét een subtiele **confetti**. (Hij bleef eerder hangen omdat hij aan een vast nummer hing i.p.v. aan het versienummer.)
+## v7.3.1 — 2026-08-01 02:00
+
+### Automatiseringen — avondsluiting werkt nu écht
+- De omroep “de muziek stopt” + het **uitzetten** (RCA + Spotify pauze) zit nu in **één** automatisering met **vervolg-acties**: de omroep wacht netjes tot hij klaar is, dáárna gaat de muziek uit.
+- **RCA komt niet meer vanzelf terug**: de avondsluiting zet de RCA-automatiek uit; de ochtend (06:00) zet &#39;m weer aan.
+- **TTS-actie**: intro (bel vooraf) en outro (bel na) zijn nu per omroep aan/uit te vinken.
+- Nieuwe actie **“RCA-automatiek aan/uit”**.
+## v7.3.0 — 2026-08-01 01:30
+
+### Automatiseringen fors uitgebreid (Home Assistant-stijl)
+- **Voorwaarden**: laat acties alleen draaien als **alle** of **één** van de voorwaarden klopt — RCA aan/uit, Spotify speelt/niet, tussen twee tijden, of op bepaalde dagen.
+- **Webhook-triggers**: start een automatisering via een geheime URL (bijv. vanuit Home Assistant). En **webhook-acties**: roep zelf een externe URL aan.
+- **Spotify-acties**: pauzeren/hervatten, play-pauze, volgende/vorige, stoppen of het Spotify-volume zetten — vanuit een automatisering.
+- **Drie automatiseringen klaargezet:** ma–za **21:30** omroep dat de muziek stopt · ma–za **21:31** muziek uit (alleen als er iets speelt) · ma–za **06:00** PLUS Radio weer aan.
+
+### Spotify
+- **“Volgende” speelt nu je eigen wachtrij** af (sprong voorheen naar een autoplay-nummer).
+## v7.2.2 — 2026-08-01 01:05
+
+### Spotify-bediening &amp; wachtrij
+- **“Spotify herstarten” werkt nu** — herstart de speler op de VM (er ontbrak een rechtenregel; die stond nog op de oude Pi). De losse **“Spotify mute”-knop is weggehaald**.
+- **Afgespeelde nummers**: een automatisch overgeslagen **expliciet nummer** krijgt nu duidelijk het label **“Overgeslagen — expliciet nummer”** (doorgestreept, met reden).
+- **Wachtrij**: bij elk nummer staat nu **door wie het in de wachtrij is gezet**.
+## v7.2.1 — 2026-08-01 00:35
+
+### Naam &amp; merk
+- **Nieuwe naam: “Audiosysteem”** — het systeem doet inmiddels meer dan omroep (ook muziek, Spotify en automatiseringen). Te zien in de kop (in **Montserrat**, in lijn met het PLUS-logo), in de voettekst en als **browsertab-titel** (“PLUS Audiosysteem”).
+- **Spotify-tab**: het volledige Spotify-logo staat nu netjes op een wit pilletje i.p.v. half over de rand.
+## v7.2.0 — 2026-08-01 00:20
+
+### Spotify: zoeken werkend + een eigen wachtrij
+- **Zoeken werkt nu betrouwbaar** — het liep vast doordat deze Spotify-app niet meer dan 10 resultaten toestaat; nu op 10 gezet. Zoekt live terwijl je typt, met categorie-chips om te bladeren.
+- **Afspelen en In-wachtrij werken nu altijd** — ze sturen de lokale speler rechtstreeks aan, óók als je vanaf je telefoon cast (de vorige aanpak vond het apparaat niet).
+- **Eigen wachtrij**: je ziet nu wat er speelt en wat er hierna komt. Nummers zijn te **verplaatsen** (omhoog/omlaag), te **verwijderen** en in één keer **leeg te maken**. Is de wachtrij leeg, dan speelt Spotify vanzelf verder (autoplay).
+- **Tabblad opnieuw ingedeeld**: volume → speler → zoeken → wachtrij → afgespeelde nummers, met overal dezelfde donkere stijl en het volledige Spotify-logo (ook op de tab).
+- **Afgespeelde nummers** tonen nu ook de **datum** als het van een andere dag is.
+## v7.1.0 — 2026-07-31 23:52
+
+### Spotify-tabblad vernieuwd (zoeken + bladeren + app-look)
+- **Zoeken werkt weer** en gaat nu **live terwijl je typt** — geen aparte knop meer nodig. (De zoekopdracht liep vast op een Spotify-rechtenfout; opgelost door de markt op NL te zetten.)
+- **Bladeren**: snelle categorieën (Nederlandstalig, Pop, 80s, Feest, Rustig, Kerst …) om zonder typen iets te kiezen.
+- **Nieuwe, Spotify-achtige weergave**: grote albumhoes met vervaagde achtergrond, witte ronde afspeelknop en het volledige Spotify-logo bovenaan. Tik een zoekresultaat aan om het **direct af te spelen**, of zet het met **+** in de wachtrij.
+- **Spotify Connect** toont het apparaat nu als **versterker (AVR)** met de nette naam **“PLUS Demo”**.
+- **Autoplay staat aan**: raakt de wachtrij leeg, dan speelt Spotify vanzelf verder met passende nummers.
+- Een oude, ongebruikte Spotify Connect-speler (“spocon”) op de VM is gestopt en verwijderd.
+## v7.0.0 — 2026-07-31 23:35
+
+### Groot: Spotify volledig op de VM — de Raspberry Pi is eruit
+- **Spotify draait nu volledig op de VM.** De now-playing-kaart, de knoppen (afspelen/pauze/volgende/vorige/zoeken), het Spotify-volume, de “wie cast”-Jam-link en de explicit-blokker lezen en bedienen Spotify nu **rechtstreeks op de VM** — er gaat geen verkeer meer naar de Pi.
+- **Dempen loopt volledig via de VM:** bij een preset, TTS of reclame zakt Spotify nu op de VM naar stil en komt daarna weer terug (live getest met TTS én een preset — Spotify → 0% tijdens de omroep, weer terug erna, terwijl het nummer gewoon doorspeelt).
+- **Spotify start automatisch mee** bij het opstarten van de VM.
+## v6.30.0 — 2026-07-31 23:00
+
+### Nieuw
+- **Spotify-player onder Muziek → Spotify**: zoek nummers, speel ze af of zet ze **in de wachtrij**, met een **wachtrij-weergave**. Werkt met het huis-Spotify-account (Premium) via de Spotify Web API. Koppelen doe je in **Beheer → Audio &amp; Pi → Spotify Web API** (client_id/secret + &#34;Koppelen met Spotify&#34;).
+- **Spotify draait nu op de VM** (voorbereiding om de Pi uit te faseren): een tweede go-librespot-speler op de VM, met eigen audiotak naar de versterker. Gasten kunnen nog steeds via Spotify Connect casten en overnemen.
+## v6.29.8 — 2026-07-31 22:40
+
+### Opgelost / Nieuw
+- **PLUS Radio-streamer valt niet meer stil na de avond-uitval**: als de Streamit-speler &#39;s avonds na het laatste nummer uitgaat, stuurt het systeem nu automatisch **aan + Plus Main selecteren**, zodat PLUS Radio en de online stream vanzelf weer gaan spelen.
+- **Spotify (nieuwe VM-integratie) wordt nu ook gedempt** tijdens een preset, TTS of reclame (naast PLUS Radio), en **RCA schakelt automatisch uit** zodra er Spotify op de VM speelt — net als voorheen bij de Pi.
+## v6.29.7 — 2026-07-31 22:05
+
+### Nieuw / Verbeterd
+- **Automatiseringen-editor compacter**: elke actie onder &#34;Doe dan&#34; is nu een **inklapbare regel** (samenvatting + klik om te openen/bewerken), net als in Home Assistant.
+- **Preset-reeks**: tussen presets zit nu **1 seconde stilte**, waarbij de muziek **geduckt blijft** (geen muziek in die seconde). Meerdere presets onder elkaar wachten elkaar netjes af. De HA-&#34;vertraging 20s&#34; is niet meer nodig.
+## v6.29.6 — 2026-07-31 21:58
+
+### Verbeterd
+- **Kanaal wisselen** toont nu een nette **in-app bevestiging** (in de huisstijl, zoals de afspeel-popup) i.p.v. het kale browservenster, met uitleg (uitfaden → inladen ~30s → infaden).
+## v6.29.5 — 2026-07-31 21:52
+
+### Opgelost
+- Twee pagina&#39;s laadden geen gegevens meer (Muziek bleef op &#34;--%&#34;, Automatiseringen op &#34;Laden…&#34;) door een tik-/opmaakfout in de code. Beide opgelost.
+## v6.29.4 — 2026-07-31 21:45
+
+### Nieuw / Verbeterd
+- **Automatiseringen-editor in Home Assistant-stijl**: duidelijke secties **&#34;Wanneer&#34;** en **&#34;Doe dan&#34;**, en **&#34;Actie toevoegen&#34;** is nu een doorzoekbare lijst met iconen en uitleg. Gekozen presets staan onder elkaar met hun volgorde.
+
+### Opgelost
+- **PLUS Radio (RCA) bleef soms &#34;gestopt&#34;** staan: de controle of RCA draaide kon per ongeluk een verkeerd proces &#34;zien&#34;. Nu robuust via het procesbestand, zodat RCA na een herstart betrouwbaar weer aangaat.
+## v6.29.2 — 2026-07-31 21:30
+
+### Verbeterd
+- In de automatiseringen kun je presets nu **doorzoeken en aanvinken** in een net overzicht (i.p.v. een onduidelijke lijst), met de afspeelvolgorde zichtbaar.
+## v6.29.1 — 2026-07-31 21:16
+
+### Nieuw / Verbeterd
+- Na een herstart wordt het **op dat moment spelende nummer** meteen herkend (Shazam) en aangevuld met artiest/cover.
+- **Anti-uitval PLUS Radio**: valt de Streamit-speler &#39;s avonds stil na het laatste nummer, dan stuurt het systeem automatisch een startcommando zodat de (online) stream niet stilvalt.
+## v6.29.0 — 2026-07-31
+
+### Nieuw
+- **Automatiseringen** (Beheer → Automatiseringen): een eigen, overzichtelijk systeem in de huisstijl, net als in Home Assistant. Maak automatiseringen met **triggers op tijd + dagen** en **acties** in volgorde: preset(s) afspelen (met intro/outro-regeling — bij een reeks speelt de eerste geen outro en de tweede geen intro, dus vloeiend en nooit afgekapt), PLUS Radio aan/uit, volume zetten, kanaal wisselen, TTS uitspreken en wachten. Per automatisering **openen, bewerken, testen en makkelijk aan/uit** zetten. De twee bestaande HA-omroepen (avond sluiten + ochtend RCA/volume) staan al klaar — je kunt ze nu in HA uitzetten.
+
+### Verbeterd
+- **Shazam-herkenning** matcht nu ook titels met accenten (bijv. &#34;Duele el Corazón&#34;), zodat artiest en albumcover vaker worden aangevuld.
+## v6.28.0 — 2026-07-31
+
+### Nieuw
+- **Automatisch terug naar Muziek bij inactiviteit** (per gebruiker in/uit te schakelen via Gebruikers → bewerken → Weergave). Handig voor een balie-tablet (bijv. servicebalie): na de ingestelde tijd zonder interactie gaat de pagina terug naar Muziek. De timer reset bij elke aanraking, dus tijdens gebruik gebeurt er niets.
+## v6.27.1 — 2026-07-31
+
+### Verbeterd
+- De **&#39;Volume&#39;-pagina heet nu &#39;Muziek&#39;** (met muzieknoot-icoon) — hij doet immers meer dan alleen volume: PLUS Radio, Spotify en &#39;nu speelt&#39;. De link blijft gewoon werken.
+## v6.27.0 — 2026-07-31
+
+### Nieuw
+- **Now-playing op de stream**: titel, artiest, album en **albumcover** staan nu publiek op **stream.voorbeeld.nl/nowplaying.json** — te gebruiken door de webplayer op voorbeeld.nl/radio/. (Radio.voorbeeld.nl is alleen intern bereikbaar; daarom via de stream.)
+- **Confetti** bij het tonen van de changelog na een nieuwe versie: subtiel en realistisch. Bij het sluiten van de popup valt het netjes naar beneden en verdwijnt het. Respecteert &#39;verminderde beweging&#39;.
+## v6.26.0 — 2026-07-31
+
+### Nieuw
+- **Verrijkte streamtitel + now-playing-data voor de webplayer**. De Icecast-streamtitel toont nu **&#34;Artiest - Titel&#34;** zodra Shazam het nummer kent (i.p.v. de afgekapte titel). Voor de webplayer op voorbeeld.nl/radio/ is er een nieuw **openbaar endpoint `/api/nowplaying`** met titel, artiest, album en **albumcover** — een cover kan namelijk niet mee via de Icecast-metadata, dus die haalt de player los op.
+## v6.25.0 — 2026-07-31
+
+### Nieuw
+- **TuneIn — nu speelt doorgeven**: het huidige nummer (titel + artiest, aangevuld door Shazam) wordt nu ook naar de TuneIn-zender gepusht, en tijdens een reclame wordt dat als reclame gemeld. In te stellen via Beheer → PLUS Radio (vereist TuneIn partnerId + partnerKey; stationId staat in je TuneIn-URL).
+## v6.24.2 — 2026-07-31
+
+### Verbeterd
+- Bij **afgespeelde nummers** (PLUS Radio én Spotify) staat nu de **kloktijd** erbij, samen met hoelang geleden. Is het langer dan een uur geleden, dan wordt alleen de kloktijd getoond.
+## v6.24.1 — 2026-07-31
+
+### Verbeterd
+- Bij de **afgespeelde nummers** van PLUS Radio staat nu ook de **artiestnaam**.
+## v6.24.0 — 2026-07-31
+
+### Nieuw
+- **Nummerherkenning (Shazam)** voor PLUS Radio. De streamer toont vaak een afgekapte titel zonder artiest; nu wordt het nummer op de lijn herkend en aangevuld met **volledige titel, artiest en albumcover** — in de nu-speelt-kaart én bij de afgespeelde nummers. Alleen als de herkenning overeenkomt met de titel van de streamer, dus nooit een verkeerd nummer. Aan/uit te zetten via Beheer → PLUS Radio.
+## v6.23.2 — 2026-07-31
+
+### Verbeterd
+- PLUS Radio wordt **sneller uitgelezen** (elke halve seconde) voor een nog snellere reclame-detectie.
+## v6.23.1 — 2026-07-31
+
+### Opgelost
+- Het **zachter zetten van de online stream tijdens een reclame** gebeurde soms pas halverwege de reclame. Dit gaat nu **direct**.
+## v6.23.0 — 2026-07-31
+
+### Nieuw
+- **Huisstijl instelbaar** onder Beheer → Huisstijl: kies tussen **PLUS**, **Albert Heijn** en **Jumbo**. Kleuren, logo en naam passen zich in het hele systeem aan (inlogpagina, koppen, knoppen, footer). Een eigen logo uploaden kan ook.
+## v6.22.0 — 2026-07-31
+
+### Nieuw
+- **Commercial-volume op de online stream** is nu instelbaar (met +/- in Beheer → PLUS Radio). Tijdens een reclame gaat het volume van stream.voorbeeld.nl/rca automatisch naar het ingestelde percentage van normaal, en daarna weer terug.
+## v6.21.3 — 2026-07-31
+
+### Verbeterd
+- Op de **online stream** (bv. via een HEOS/Denon-versterker) staat de zender nu als **&#34;PLUS Radio&#34;** met **&#34;PLUS Radio - &lt;titel&gt;&#34;** als nu-speelt, in plaats van &#34;Url Stream&#34;.
+## v6.21.2 — 2026-07-31
+
+### Verbeterd
+- Overal waar **PLUS Radio** staat, wordt nu het volledige **PLUS-logo met RADIO** ernaast (in het Montserrat-lettertype) getoond als één merk.
+## v6.21.1 — 2026-07-31
+
+### Verbeterd
+- Het **nieuwe PLUS-logo** is overal doorgevoerd.
+
+### Opgelost
+- Het logo op het nieuwe **PLUS Radio**-tabblad in Beheer werd te groot getoond — opgelost.
+## v6.21.0 — 2026-07-31
+
+### Nieuw
+- **PLUS Radio** heeft nu een **eigen tabblad in Beheer** (los van Audio &amp; Pi) met alle streamer-instellingen en de console.
+- In het **logboek** tonen de categorieën **3CX** en **PLUS Radio** nu hun eigen logo (net als Spotify).
+
+### Verbeterd
+- **Webhooks vanaf Home Assistant** worden nu onder een eigen categorie *HA* gelogd i.p.v. onder 3CX.
+## v6.20.0 — 2026-07-31
+
+### Nieuw
+- **PLUS Radio-streamer als eigen blok in Beheer** — het IP-adres, de poort en de Icecast-gegevens zijn nu instelbaar (handig om de app in een andere PLUS-winkel uit te rollen). Inclusief de streamer-console.
+
+### Verbeterd
+- De **online stream** (stream.voorbeeld.nl/rca) is nu **320 kbit/s stereo** (hogere kwaliteit).
+- De interne PLUS Radio-doorgifte naar de versterker is nu **mono**.
+
+### Opgelost
+- De **streamer-console** werkte niet (commando&#39;s kwamen niet aan) — nu opgelost.
+## v6.19.0 — 2026-07-31
+
+### Nieuw
+- **Beheer-console voor de PLUS Radio-streamer (Lisa).** Beheerders kunnen nu commando&#39;s naar de streamer sturen (status opvragen, kanaal wisselen, netwerkinfo, enz.) en de respons zien — via *Beheer*.
+
+### Verbeterd
+- De verbinding met de streamer is nu **persistent** (één vaste verbinding i.p.v. steeds opnieuw verbinden) — stabieler en netter.
+
+## v6.18.0 — 2026-07-31
+
+### Nieuw
+- **Reclame-detectie op PLUS Radio.** Zodra er een commercial speelt wordt **Spotify automatisch gedempt** (en PLUS Radio hoorbaar gemaakt); daarna gaat Spotify vanzelf weer aan. Uit te zetten in de instellingen.
+- **Kanaal wisselen** op de PLUS Radio-tab tussen **Plus Main** en **Plus Easy** (nieuw recht, standaard aan).
+
+### Verbeterd
+- Het huidige nummer wordt nu **veel sneller** ververst (bijna direct i.p.v. elke ~12s).
+- De lijst **afgespeelde nummers** toont de laatste 5 met een knop *Toon alle* (tot 50) — zowel bij PLUS Radio als Spotify.
+- De knop *Stop preset / Text to Speech* is van de volumepagina gehaald (staat al op de Presets- en TTS-pagina zelf).
+
+## v6.17.1 — 2026-07-31
+
+### Nieuw
+- Het **huidige PLUS Radio-nummer wordt nu ook als titel meegestuurd met de online stream** (stream.voorbeeld.nl/rca), zodat luisteraars daar zien wat er speelt.
+
+## v6.17.0 — 2026-07-31
+
+### Nieuw
+- **PLUS Radio toont nu het huidige nummer.** Onder de volumeregeling op de **PLUS Radio**-tab zie je live welk nummer er speelt (rechtstreeks uit de Streamit-streamer uitgelezen), plus een lijst met **afgespeelde nummers**. Elk nummer wordt ook in de **logs** vastgelegd.
+- **Nieuw recht** *Huidige nummer + geschiedenis zien* per gebruiker (standaard aan, uit te zetten in *Gebruikers → bewerken → Rechten*).
+
+## v6.16.1 — 2026-07-31
+
+### Verbeterd
+- In het **logboek** wordt bij de categorie *Spotify* nu het **echte Spotify-logo** getoond (badge én filterknop).
+
+## v6.16.0 — 2026-07-31
+
+### Nieuw
+- **Afgespeelde nummers op de Spotify-tab.** Onder de speler zie je nu de laatst gespeelde nummers, met **wie het heeft gecast**. Deze geschiedenis wordt ook in de **logs** vastgelegd.
+- **Twee nieuwe rechten per gebruiker** (bij rol *Aangepast*, allebei **standaard aan** zolang de gebruiker de Spotify-tab mag zien): *Afgespeelde nummers zien* en *Jam meedoen tonen* — uit te zetten in *Gebruikers → bewerken → Rechten*.
+
+### Verbeterd
+- De **volumepagina staat op bredere schermen netjes gecentreerd** in plaats van links uitgelijnd.
+
+## v6.15.2 — 2026-07-30
+
+### Opgelost
+- De **melding met de stop-/annuleerknop bij het omroepen van een preset** bleef soms in beeld staan nadat de preset al klaar was. De melding verdwijnt nu betrouwbaar vanzelf (met een vangnet mocht de live-verbinding even wegvallen).
+
+## v6.15.1 — 2026-07-29
+
+### Verbeterd
+- De tijd waarna **PLUS Radio terugkomt nadat Spotify stopt of pauzeert** is verkort van 30 naar **10 seconden**.
+
+## v6.15.0 — 2026-07-29
+
+### Nieuw
+- **PLUS Radio-volume blijft bewaard na een herstart.** De laatst ingestelde stand wordt onthouden en komt na een systeem- of service-herstart automatisch weer terug — niet meer standaard op vol volume.
+- **PLUS Radio wijkt automatisch voor Spotify.** Zodra er op Spotify iets speelt, gaat de PLUS Radio-doorgifte (RCA) automatisch uit. Speelt Spotify langer dan **30 seconden** niet, dan komt PLUS Radio vanzelf weer terug — op de vorige stand, maar maximaal **65%**.
+
+## v6.14.0 — 2026-07-29
+
+### Nieuw
+- **Fijnmazige rechten op de volumepagina.** Beheerders kunnen nu per gebruiker (rol *Aangepast*) precies instellen wat iemand mag op de tabs **PLUS Radio** en **Spotify**: alleen meekijken, muten (aan/uit), het volume aanpassen — eventueel binnen een **toegestaan bereik** (bv. 20–60%) — en de extra knoppen (RCA aan/uit, Stop, Spotify-speler bedienen, Spotify herstarten). Knoppen waar iemand geen recht op heeft, worden verborgen. In te stellen via *Gebruikers → bewerken → Rechten*.
+- **PLUS Radio start automatisch.** Na een herstart van het systeem of de service gaat de PLUS Radio-doorgifte (RCA) nu vanzelf weer aan — de winkel blijft dus niet stil.
+
+### Verbeterd
+- De automatische nachtelijke herstarts van het systeem zijn uitgezet.
+
+## v6.13.1 — 2026-07-28
+
+### Verbeterd
+- Het **waarschuwingsgeluid bij een explicit-nummer** is nu nog wat luider gezet (volume 2.0), zodat het duidelijker opvalt.
+
+
+## v6.13.0 — 2026-07-28
+
+### Nieuw
+- **Explicit-nummers worden nu automatisch overgeslagen.** Zodra Spotify een nummer met een expliciete tekst start, klinkt het **waarschuwingsgeluid één keer (nu 50% harder)** en springt de speler meteen door naar het volgende nummer. Geen handmatig skippen meer nodig; het volume blijft gedempt tot er weer een gewoon nummer speelt.
+
+
+## v6.12.2 — 2026-07-25
+
+### Verbeterd
+- Kleine opschoning van de Spotify-pagina (overbodige uitlegtekst verwijderd).
+
+
+## v6.12.1 — 2026-07-25
+
+### Opgelost
+- **“Jam meedoen” werkt nu overal** — de knop toont voortaan een **scanbare Spotify-code** (plus “Open in Spotify” en “Kopieer link”), zodat meedoen ook lukt vanuit de bedrijfs-app waarin de directe koppeling werd geblokkeerd.
+- **Herstartknop** heet nu **“Spotify herstarten”** en herstart de juiste Spotify-achtergrond.
+- **Albumhoes** staat nu netjes in zijn vak, er is meer **ruimte tussen speler en volume**, en de **menubalk op tablet** oogt netter (tabbladen op een eigen rij).
+
+
+## v6.12.0 — 2026-07-25
+
+### Nieuw
+- **Jam meedoen** — staat er een Spotify-Jam actief (van wie de muziek cast), dan verschijnt op de Spotify-pagina een groene knop **“Jam meedoen”**. Tik erop op je telefoon om de Jam in Spotify te openen en samen nummers toe te voegen.
+
+### Verbeterd
+- **Volumeregeling nu bovenaan** — op de Spotify-pagina staat het volumeblok nu boven de speler.
+
+
+## v6.11.0 — 2026-07-25
+
+### Nieuw
+- **Wie cast er?** — de Spotify-speler toont nu **wie** de muziek heeft aangezet (de weergavenaam van het Spotify-account dat op de winkelspeaker cast), onder het nummer.
+
+
+## v6.10.1 — 2026-07-25
+
+### Opgelost
+- **Explicit-demping werkt weer** — na de overstap naar de nieuwe Spotify-achtergrond viel de automatische demping van expliciete (**E**) nummers weg. Die is nu hersteld: het systeem herkent E-nummers weer en dempt Spotify + waarschuwt in de winkel zoals voorheen. (Je kunt zo&#39;n nummer nu óók zelf direct overslaan met de **volgende**-knop.)
+
+
+## v6.10.0 — 2026-07-24
+
+### Nieuw
+- **Spotify-bediening** — op de volumepagina kun je Spotify nu **bedienen**: afspelen/pauzeren, vorige/volgende nummer en met de voortgangsbalk **door het nummer slepen**. De knoppen sturen de Spotify-speler in de winkel rechtstreeks aan.
+
+### Let op
+- Door de overstap naar de nieuwe Spotify-achtergrond vervalt de automatische **explicit-demping** (E-nummers). Hoor je een ongepast nummer? Sla het nu zelf direct over met de **volgende**-knop.
+
+
+## v6.9.1 — 2026-07-24
+
+### Nieuw
+- **Expliciete nummers automatisch gedempt** — speelt iemand op Spotify een als **explicit (E)** gemarkeerd nummer, dan wordt Spotify meteen gedempt, klinkt er een waarschuwingsgeluid in de winkel (elke 5 sec., maximaal 30 sec.) en verschijnt een melding boven de Spotify-speler. Het volume blijft geblokkeerd totdat iemand het nummer **overslaat** (op zijn telefoon); daarna gaat Spotify vanzelf weer aan.
+
+### Opgelost
+- De **Beheer-pagina** gaf sinds een eerdere update een foutmelding — dit is hersteld.
+
+---
+
+## v6.8.1 — 2026-07-24
+
+### Verbeteringen
+- **Spotify-speler netter op mobiel &amp; tablet** — de speler schaalt nu gelijk mee met het volumeblok eronder (zelfde breedte en marges) en de albumhoes schaalt mee op smalle schermen.
+
+---
+
+## v6.8.0 — 2026-07-24
+
+### Nieuw
+- **Spotify-speler** — op de volumepagina, onder het kopje **Spotify**, zie je nu **welk nummer er speelt** op de Raspberry Pi: albumhoes, titel, artiest, album en een meelopende voortgangsbalk (met afspelen/gepauzeerd-indicatie). De info komt rechtstreeks van raspotify en werkt automatisch bij.
+
+---
+
+## v6.7.0 — 2026-07-24
+
+### Verbeteringen
+- **Achtergrond direct stil bij omroep** — bij een preset of Text to Speech worden **Spotify én RCA PlusRadio nu volledig stil** (0%) i.p.v. zacht door te lopen, en de preroll begint pas als de achtergrond écht stil is. Zo loopt de muziek niet meer dóór de omroep heen, terwijl de omroep nog steeds direct start.
+- **Betrouwbaar op lange termijn** — de verbinding met de Spotify-Pi wordt warmgehouden, zodat het stilzetten altijd snel blijft (voorheen soms enkele seconden traag na een periode van stilte).
+- **Beheer → Achtergrond tijdens omroep** — de vroegere &#34;Duck-niveau&#34;-schuif regelt nu **beide** bronnen tegelijk; **0% = volledig stil** (standaard). Wil je toch muziek zacht eronder? Schuif hem omhoog.
+
+---
+
+## v6.6.0 — 2026-07-14
+
+### Nieuw
+- **Changelog** — de vroegere &#34;Mededeling&#34; heet nu Changelog. Klik **linksonder op het versienummer** om hem altijd opnieuw te openen.
+- **Gebruikersmenu** — klik op **je eigen naam** rechtsboven (of &#34;Mijn profiel&#34; in het mobiele menu) voor een venster met je naam, e-mail en rol, en een knop naar je profiel.
+- **Mijn profiel** — stel een **profielfoto** in, wijzig (bij een lokaal account) je **wachtwoord**, bekijk overzichtelijk **welke rechten** je hebt, en zie in **Mijn logboek** je eigen laatste acties.
+
+---
+
+## v6.5.3 — 2026-07-14
+
+### Nieuw
+- **Beheer → Snel invoegen** — nieuw tabblad om de snel-invoegknoppen van de Text to Speech-pagina te beheren (bestaande woorden staan er al in) en om de standaard begintekst (bijv. &#34;Attentie, &#34;) in te stellen.
+
+---
+
+## v6.5.2 — 2026-07-14
+
+### Verbeteringen
+- **&#34;TTS&#34; heet overal &#34;Text to Speech&#34;** — in de menubalk, knoppen, Beheer, gebruikersrechten en het logboek. De techniek eronder blijft ongewijzigd.
+
+---
+
+## v6.5.1 — 2026-07-14
+
+### Woordfilter slimmer &amp; TTS sneller
+- **Woordfilter herkent nu obfuscatie en typfouten** — bijv. kl00tzak, kloootzak, kànker, en een blokwoord dat ergens ín een woord zit (kankerlekker) worden ook geblokkeerd, zonder dat je 100 varianten hoeft in te voeren. Onschuldige woorden blijven vrij.
+- **Woordfilter uitgebreid** naar meer woorden, met een **zoekbalk** en een scrollbare lijst in Beheer → Woordfilter.
+- **Snel-invoegen op de TTS-pagina** — knoppen voor Attentie, servicebalie, slijterij, kassa en emballage; **&#34;Attentie, &#34;** staat standaard alvast ingevuld.
+
+---
+
+## v6.5.0 — 2026-07-14
+
+### Nieuw
+- **Woordfilter** — schuttingtaal wordt bij TTS geblokkeerd: het afspelen/genereren wordt geweigerd en tijdens het typen verschijnt meteen een melding + het &#34;Spreek af&#34;-knopje gaat op slot. Beheer heeft een nieuw tabblad **Woordfilter** om woorden toe te voegen/verwijderen (50 standaardwoorden staan er al in).
+- **TTS-afspeelpopup** — net als bij presets: tijdens een TTS-omroep verschijnt (indien ingeschakeld) een venster met de omgeroepen tekst en een grote Stop-knop.
+- **Inlog-melding** — zodra iemand op de inlogpagina begint te typen, verschijnt een melding dat de meeste gebruikers via SSO inloggen en dat deze methode voor lokale accounts is (met de tip om het bij de winkelondernemer na te vragen).
+
+---
+
+## v6.4.10 — 2026-07-14
+
+### Fix
+- **Paginawissels weer (vrijwel) instant** — de pagina-inlaad-animatie die het traag liet aanvoelen is verwijderd. Knop-, tab- en menu-animaties blijven behouden.
+
+---
+
+## v6.4.9 — 2026-07-14
+
+### Verbeteringen
+- **Volumepagina** — de knop &#34;RCA aan/uit&#34; heet nu **&#34;PLUS Radio aan/uit&#34;**.
+
+---
+
+## v6.4.8 — 2026-07-14
+
+### Interface &amp; beweging
+- **Vloeiendere schuifbalk** — de groene vulling beweegt nu soepel mee (en direct tijdens het slepen).
+- **Stabiele volume-weergave** — het %-getal en de status-chips (Actief/RCA) springen niet meer als het volume onder 10% komt.
+- **Nette, snelle overgangen door de hele app** — subtiele pagina-inlaad, knop-feedback en tab-wissels; het hamburgermenu op mobiel klapt soepel uit. Respecteert &#34;verminderde beweging&#34;-voorkeuren.
+
+---
+
+## v6.4.7 — 2026-07-14
+
+### Volumepagina
+- **Merk-iconen** op de tabs: het PLUS-blad bij **PLUS Radio** (voorheen &#34;Omroep &amp; RCA&#34;) en het Spotify-icoon bij **Spotify**.
+- **Spotify +/-** knoppen toegevoegd.
+- **Mute-knop** wisselt nu duidelijk tussen **Mute/Unmute**; de bekende bug waarbij het volume na unmute op 0% bleef staan is verholpen (elke volumewijziging heft mute automatisch op).
+- **+/-** reageert direct (geen vertraging meer) en de schuifbalk **logt alleen nog de losgelaten waarde** i.p.v. elke tussenstap tijdens het slepen.
+
+---
+
+
+## v6.4.6 — 2026-07-14
+
+### Verbeteringen
+- **Volumepagina vernieuwd** — grote %-weergave, nettere gevulde schuifbalk (PLUS-groen) en duidelijke statuschips. Opgesplitst in tabbladen **Omroep &amp; RCA** en **Spotify** voor een betere scheiding.
+- **Nettere Stop-knop** — overal een strak stop-icoon (stop_circle) i.p.v. het oude blokje.
+- **Toegang → Gebruiker** is nu een **zoek-/typeveld** (met suggesties) i.p.v. een dropdown.
+
+---
+
+## v6.4.5 — 2026-07-14
+
+### Nieuw
+- **Toegangsregels op basis van IP óf gebruiker** — de vroegere &#34;IP-regels&#34; heten nu **Toegang**. Je kunt regels maken per apparaat (IP-adres) én per gebruiker: welke pagina&#39;s zichtbaar zijn en of er een pincode-slot geldt. Bij overlap wint de gebruiker-regel. Admins zijn overal van uitgezonderd.
+
+---
+
+## v6.4.4 — 2026-07-14
+
+### Verbeteringen
+- **Per-IP regels veel makkelijker** — geen JSON meer nodig: per IP-adres nette vinkjes voor zichtbare pagina&#39;s (Volume/Presets/TTS) en pincode-sloten. Rijen toevoegen/verwijderen met knoppen; de ruwe JSON is nog inzichtelijk onder &#34;Geavanceerd&#34;.
+
+---
+
+
+## v6.4.3 — 2026-07-14
+
+### Verbeteringen
+- **Kopbalk-logo** — &#34;Omroepsysteem&#34; sluit nu als één geheel aan bij het PLUS-woordmerk (scheidingslijn + hoofdletters).
+
+---
+
+## v6.4.2 — 2026-07-14
+
+### Nieuw
+- **Favicon** — het PLUS-logo staat nu als tabblad-icoon.
+- **Preset bewerken op een eigen, overzichtelijke pagina** — potlood-knop op elke tegel; naam, icoon (met zoeker), gain én opties in één keer opslaan. Los bestand vervangen en verwijderen.
+- **Gebruiker bewerken in tabbladen** — Account · Rechten · Presets · Weergave · Wachtwoord.
+- **Zoekbalk** in het gebruikersoverzicht.
+
+### Verbeteringen
+- **Gebruikersoverzicht mobielvriendelijk** — nette kaarten i.p.v. brede tabel.
+- **OIDC** — alleen groepen die met `radio-` beginnen worden nog meegenomen; overige groepen (Wordpress/Nextcloud/…) worden genegeerd en niet meer getoond.
+
+---
+
+## v6.4.1 — 2026-07-13
+
+### Verbeteringen
+- **Beheer opgedeeld in tabbladen** — Algemeen, TTS, Mededeling, Audio &amp; Pi, IP-regels en Schema&#39;s; veel overzichtelijker.
+- **Gebruikersbeheer opgeschoond** — rechten gegroepeerd in kaarten, nette selectie-&#39;chips&#39; voor stemmen/presets, en de rechten-sectie licht op bij rol *Aangepast*.
+- **Preset-bewerken opgeschoond** — nette, consistente velden i.p.v. losse blokjes; in bewerkmodus één kolom voor meer ruimte.
+- **Iconen in de menubalk** — ook op grotere schermen naast de paginanamen.
+- Verdere **touch-optimalisatie** voor telefoon/tablet.
+
+---
+
+
+## v6.4.0 — 2026-07-13
+
+### Nieuw
+- **Nieuwe PLUS-huisstijl (plus.nl)** — lichte, professionele interface; inlogpagina bijna 1:1 zoals plus.nl met groene kopbalk en wit logo.
+- **&#39;Nu aan het afspelen&#39;-popup** — in te schakelen via Beheer: bij het afspelen van een preset verschijnt een groot venster met naam, icoon en een Stop-knop (handig aan de servicebalie).
+- **Instelbare locatie/filiaal** — de naam achter &#39;PLUS&#39; is instelbaar in Beheer, zodat de app op elk filiaal herbruikbaar is.
+
+### Verbeteringen
+- **Logboek** toont nu per actie de **gebruiker én het echte IP-adres** (voorheen stond de categorie in het IP-veld en ontbrak de gebruiker). TTS-omroepen worden nu ook gelogd.
+- **Sneller afspelen** — de vertraging tussen klikken en geluid is verkleind (Pi-duck blokkeert het afspelen niet meer).
+- **Touch-geoptimaliseerd** voor telefoon/tablet in portrait — grotere knoppen en tap-targets.
+- **Geen emoji&#39;s meer** — vervangen door nette Material Symbols-iconen.
+- Volume-logboek: acties via de website staan nu op naam onder &#39;Volume&#39;; minder ruis van Home Assistant.
+
+### Technisch
+- `app.py` opgesplitst; alle templates/CSS in een apart bestand voor beter onderhoud.
+
+---
+
+# Omroepweb — PLUS Demo
+## Changelog
+
+---
+
+## v6.2.0 — 2026-06-02
+
+### ✨ Nieuw
+
+#### TTS
+- **Stemmen per gebruiker** — admins kunnen per gebruiker instellen welke TTS-stemmen beschikbaar zijn (Maarten, Colette, Arnaud, Dena, of alle stemmen).
+- **Genereren-recht per gebruiker** — de ⬇ Genereren-knop (WAV/MP3 download) is nu apart instelbaar per gebruiker via het recht `TTS Genereren`.
+- **WPM veld verwijderd** — de snelheidsinstelling (woorden per minuut) is verwijderd uit de TTS-interface; de standaardwaarde van 165 wpm wordt intern gebruikt.
+
+#### Presets
+- **Preset verwijderen** — admins kunnen een preset permanent verwijderen via de 🗑 knop in de bewerkweergave. Verwijdert het WAV-bestand én alle bijbehorende instellingen (naam, icon, gain, flags).
+- **Bewerken-toggle** — de bewerkopties per preset (naam, icon, bestand, gain, flags, nieuwe preset) zijn standaard verborgen. Een ✏️ Bewerken-knop rechtsboven klapt alle opties in/uit. De staat wordt onthouden via localStorage.
+- **Stop Preset-knop in header** — de ⏹ Stop preset-knop staat nu direct naast de paginatitel &#34;Presets&#34;, zichtbaar voor alle gebruikers.
+
+#### Gebruikersbeheer
+- **Preset tegel-weergave per gebruiker** — keuze tussen twee weergavemodi:
+  - *Met knop &#34;Afspelen&#34;* — klassieke weergave met naam en groene knop.
+  - *Alleen icon (klikbaar)* — grote klikbare tegel met alleen het icon en een subtiele naam eronder.
+- **TTS stemmen-instelling** — nieuw veld in gebruiker bewerken om toegestane stemmen te selecteren.
+- **TTS Genereren-instelling** — nieuw vinkje in gebruiker bewerken voor toegang tot de download-functie.
+
+#### Navigatie &amp; rechten
+- **Volume-doorstuur** — gebruikers zonder `can_volume`-recht worden automatisch doorgestuurd naar de eerste pagina waartoe zij wel toegang hebben. De Volume-tab is voor hen ook niet zichtbaar in de navigatie.
+
+#### Preset icons
+- **Material Symbols icons** — per preset is een icon instelbaar via een zoekvenster met Google Material Symbols icons.
+- **Icon picker** — zoek op naam (bijv. `campaign`, `recycling`, `shopping_cart`) en klik om toe te passen. Live preview in de kaart.
+- **Icons in tegels** — het ingestelde icon wordt groot en in huisstijlkleur (#80bd1d) getoond op de preset-kaart.
+
+#### Huisstijl &amp; design
+- **PLUS logo** — het officiële PLUS SVG-logo is als inline base64 opgenomen, zodat het altijd laadt — ook in Home Assistant iframes.
+- **Huisstijlkleur #80bd1d** — alle knoppen, iconen en actieve elementen gebruiken de PLUS-groene kleur.
+
+#### Home Assistant iframe
+- **SameSite=None cookies** — sessie-cookies werken nu correct in een iframe (bijv. Home Assistant Lovelace).
+- **X-Frame-Options ALLOWALL** — de app staat embedding in iframes toe.
+- **SSO popup-flow** — de Authentik SSO-login opent in een popup buiten het iframe. Na succesvolle login sluit de popup automatisch en herlaadt het iframe.
+- **SSO done-pagina** — na SSO-login toont een tussenpagina een bevestiging en sluit het popupvenster automatisch.
+
+---
+
+## v6.1.2 — (baseline voor dit project)
+
+### Bestaande functionaliteit
+- Lokaal gebruikersbeheer met rollen (admin, operator, gebruiker, aangepast).
+- OpenID Connect (OIDC/SSO) via Authentik met groep-naar-rol-mapping.
+- TTS via Edge TTS (Microsoft) of Piper (offline) met preroll-ondersteuning.
+- Preset-beheer: uploaden, hernoemen, gain instellen, admin-only flag, preroll-flag.
+- Scheduler: interval-schema&#39;s en op-tijdstip-schema&#39;s per preset.
+- Raspberry Pi / Raspotify integratie: SSH-duck/unduck, volume, herstarten.
+- RCA / achtergrondaudio via ALSA-mixers.
+- 3CX webhook-integratie (extensie 700+preset_id).
+- Home Assistant REST-endpoints voor volume, mute, RCA, TTS en stop.
+- Per-IP paginarechten en vergrendelingen (pincode-lock voor presets en TTS).
+- Kiosk-modus met automatische terugval naar vergrendelingspagina.
+- Logboek met categoriefilter en zoekfunctie (tot 5000 regels).
+- Server-Sent Events voor live volumestatus.
+- Login rate-limiting (10 pogingen per 5 minuten per IP).
+
+---
+
+*Versienummering: `v&lt;major&gt;.&lt;minor&gt;.&lt;patch&gt;` — minor-versie verhoogd bij nieuwe functionaliteit, patch bij bugfixes.*</textarea>
       <label class="switch-row" style="margin-top:8px">
         <input type="checkbox" name="announcement_enabled" value="1" >
         <span>Automatisch tonen bij een update</span>
@@ -1770,7 +2601,7 @@ function addTime(){const w=document.getElementById('timesWrap');const i=document
 })();
 </script>
   </div>
-  <div class="footer"><a href="#" class="ver-link" onclick="openChangelog();return false" title="Bekijk de changelog">v7.17.0</a> &middot; Demo beheerder &middot; PLUS Audiosysteem</div>
+  <div class="footer"><a href="#" class="ver-link" onclick="openChangelog();return false" title="Bekijk de changelog">v7.18.0</a> &middot; Demo beheerder &middot; PLUS Audiosysteem</div>
 </div></div>
 
 <div id="mb" class="modal-backdrop" onclick="mbBackdropClick(event)">

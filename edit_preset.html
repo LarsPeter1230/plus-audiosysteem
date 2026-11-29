@@ -1,6 +1,6 @@
 <meta charset="utf-8">
-<script src="brands.js?v=7"></script>
-<script src="mock.js?v=7"></script>
+<script src="brands.js?v=9"></script>
+<script src="mock.js?v=9"></script>
 
 <title>PLUS Audiosysteem</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -466,6 +466,42 @@ a,button{-webkit-tap-highlight-color:transparent}
 .ip-cell:hover{background:#eaf4d8}
 .ip-cell .material-symbols-outlined{font-size:30px;color:#80bd1d}
 .ip-cell small{font-size:10px;color:var(--fg3);text-align:center;word-break:break-all;line-height:1.2}
+/* Twee kolommen: links de preset zelf, rechts de keuzes in de popup */
+.pe-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 24px;align-items:start}
+@media (min-width:1100px){.pe-grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.pe-bottom{display:grid;grid-template-columns:minmax(0,1fr);gap:0 24px}
+@media (min-width:900px){.pe-bottom{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pe-bottom .form-card{margin-top:0}
+.pv-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pv-head h3{margin:0}
+.pv-count{font-size:12px;font-weight:700;color:var(--fg3);background:#f1f3ee;border-radius:999px;padding:4px 10px}
+.pv-intro{font-size:14px;color:var(--fg2);margin:8px 0 14px;line-height:1.5}
+.pv-std{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:#f4f9ea;font-weight:700;margin-bottom:12px}
+.pv-std .mi{color:var(--red);margin:0}
+.pv-std small{margin-left:auto;font-weight:600;color:var(--fg3)}
+.pv-list{display:flex;flex-direction:column;gap:12px}
+.pv-item{border:1px solid var(--stroke);border-radius:14px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:10px}
+.pv-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pv-num{width:30px;height:30px;border-radius:50%;background:#eef6e1;color:#3d6b00;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pv-seg{display:inline-flex;border:1px solid var(--stroke);border-radius:10px;overflow:hidden;flex-wrap:wrap}
+.pv-seg button{border:none;background:#fff;padding:8px 12px;font:600 13px var(--font);color:var(--fg2);cursor:pointer;min-height:38px}
+.pv-seg button+button{border-left:1px solid var(--stroke)}
+.pv-seg button.on{background:var(--red);color:#fff}
+.pv-tools{margin-left:auto;display:flex;gap:4px}
+.pv-ico{width:38px;height:38px;border-radius:10px;border:1px solid var(--stroke);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--fg2)}
+.pv-ico .mi{margin:0;font-size:20px}
+.pv-ico:disabled{opacity:.35;cursor:default}
+.pv-ico.del:hover{background:#fdecec;color:#c62828;border-color:#f3b6b6}
+.pv-field .label{margin-bottom:4px}
+.pv-item textarea.input{min-height:76px;resize:vertical;line-height:1.45}
+.pv-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pv-chip{border:1px dashed var(--red-dark);background:#f4f9ea;color:#3d6b00;border-radius:999px;padding:6px 12px;font:700 13px var(--font);cursor:pointer;min-height:34px}
+.pv-say{font-size:13px;color:var(--fg3);flex:1;min-width:180px}
+.pv-say b{color:var(--fg)}
+.pv-empty{border:2px dashed var(--stroke);border-radius:14px;padding:22px;text-align:center;color:var(--fg3);font-size:14px}
+.pv-foot{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.pv-msg{font-size:14px;font-weight:700}
+.pv-msg.ok{color:#3d6b00}.pv-msg.err{color:#c62828}
 </style>
 
 <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px">
@@ -475,14 +511,14 @@ a,button{-webkit-tap-highlight-color:transparent}
 
 
 
-<div style="max-width:620px">
-
+<div class="pe-grid">
+<div>
   <div class="form-card">
     <div class="pe-preview">
-      <span class="material-symbols-outlined" id="pePreview">liquor</span>
+      <span class="material-symbols-outlined" id="pePreview">shopping_cart</span>
       <div>
-        <div class="label" style="margin:0">Preset #2</div>
-        <div id="peName" style="font-size:20px;font-weight:800;color:var(--green-dark)">Personeelsoproep – Slijterij</div>
+        <div class="label" style="margin:0">Preset #4</div>
+        <div id="peName" style="font-size:20px;font-weight:800;color:var(--green-dark)">Personeelsoproep – Winkelwagens</div>
       </div>
     </div>
   </div>
@@ -491,12 +527,12 @@ a,button{-webkit-tap-highlight-color:transparent}
     <div class="form-card">
       <h3>Algemeen</h3>
       <div class="label">Naam</div>
-      <input class="input" name="name" id="peNameInput" value="Personeelsoproep – Slijterij" oninput="document.getElementById('peName').textContent=this.value||'Preset 2'" style="margin-bottom:14px">
+      <input class="input" name="name" id="peNameInput" value="Personeelsoproep – Winkelwagens" oninput="document.getElementById('peName').textContent=this.value||'Preset 4'" style="margin-bottom:14px">
 
       <div class="label">Icoon</div>
       <div style="display:flex;gap:8px;align-items:center;margin-bottom:14px">
-        <span class="material-symbols-outlined" id="peIconPrev" style="font-size:34px;color:#80bd1d;min-width:40px;text-align:center">liquor</span>
-        <input class="input" name="icon" id="peIconInput" placeholder="bijv. campaign" value="liquor"
+        <span class="material-symbols-outlined" id="peIconPrev" style="font-size:34px;color:#80bd1d;min-width:40px;text-align:center">shopping_cart</span>
+        <input class="input" name="icon" id="peIconInput" placeholder="bijv. campaign" value="shopping_cart"
                oninput="peIconChanged(this.value)" style="flex:1">
         <button class="btn btn-sm" type="button" onclick="peOpenPicker()" style="width:auto"><span class="mi">search</span> Zoeken</button>
       </div>
@@ -512,10 +548,27 @@ a,button{-webkit-tap-highlight-color:transparent}
       <label class="switch-row"><input type="checkbox" name="outro_enabled" value="1" checked> <span>Outro afspelen</span></label>
     </div>
 
-    <button class="btn btn-primary btn-inline" type="submit" style="min-width:180px"><span class="mi">save</span> Wijzigingen opslaan</button>
+    <button class="btn btn-primary btn-inline" type="submit" style="min-width:180px;margin-bottom:16px"><span class="mi">save</span> Wijzigingen opslaan</button>
   </form>
+</div>
 
-  <div class="form-card" style="margin-top:16px">
+<div>
+  <div class="form-card" id="pvCard">
+    <div class="pv-head"><h3>Keuzes in de popup</h3><span class="pv-count" id="pvCount"></span></div>
+    <p class="pv-intro">Bij het afspelen verschijnt een keuzevenster. Emma spreekt de gekozen zin uit, altijd met preroll en outro. Zonder keuzes speelt de preset direct af.</p>
+    <div class="pv-std"><span class="mi">play_circle</span> Standaard oproep <small>de opname van deze preset &middot; altijd bovenaan</small></div>
+    <div class="pv-list" id="pvList"></div>
+    <div class="pv-foot">
+      <button class="btn btn-inline" type="button" onclick="pvAdd()" style="width:auto"><span class="mi">add</span> Keuze toevoegen</button>
+      <button class="btn btn-primary btn-inline" type="button" id="pvSave" onclick="pvSave()" style="width:auto"><span class="mi">save</span> Keuzes opslaan</button>
+      <span class="pv-msg" id="pvMsg" role="status"></span>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="pe-bottom">
+  <div class="form-card">
     <h3>Audiobestand vervangen</h3>
     <form method="post" action="#" enctype="multipart/form-data">
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -528,7 +581,7 @@ a,button{-webkit-tap-highlight-color:transparent}
   <div class="form-card">
     <h3 style="color:#c62828">Verwijderen</h3>
     <p class="help" style="margin-bottom:10px">Dit verwijdert de preset en het audiobestand definitief.</p>
-    <form method="post" action="#" onsubmit="return confirm('Preset 2 definitief verwijderen?')">
+    <form method="post" action="#" onsubmit="return confirm('Preset 4 definitief verwijderen?')">
       <button class="btn btn-danger btn-inline" type="submit" style="width:auto"><span class="mi">delete</span> Preset verwijderen</button>
     </form>
   </div>
@@ -562,9 +615,120 @@ function peRenderIcons(q){
   if(!list.length){ g.innerHTML='<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--fg3)">Geen resultaten</div>'; }
 }
 document.addEventListener('keydown',function(e){ if(e.key==='Escape') peClosePicker(); });
+
+// ── Keuzes in de popup ──
+const PV_OTHER = [{"id": 2, "name": "Personeelsoproep – Slijterij"}, {"id": 3, "name": "Personeelsoproep – Emballage"}, {"id": 5, "name": "Personeelsoproep – Kassa"}, {"id": 6, "name": "Personeelsoproep – Broodafdeling"}];
+const PV_TYPES = [['fixed','Vaste zin'],['name1','Met naam'],['name2','Twee namen'],['preset','Opname']];
+let pvItems = ([{"label": "Met namen", "text": "Attentie {naam} en {naam2}, winkelwagens aanvullen alstublieft.", "names": 2}]).map(function(o){
+  if(o.preset) return {kind:'preset', label:o.label||'', preset:o.preset, text:''};
+  return {kind:o.names===2?'name2':(o.names?'name1':'fixed'), label:o.label||'', text:pvToUi(o.text||''), preset:''};
+});
+let pvDirty=false;
+function pvToUi(t){ return t.replace(/\{naam2\}/g,'[naam 2]').replace(/\{naam\}/g,'[naam]'); }
+function pvToStore(t){ return t.replace(/\[\s*naam\s*2\s*\]/gi,'{naam2}').replace(/\[\s*naam\s*\]/gi,'{naam}'); }
+function pvEl(tag,cls,txt){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
+function pvMi(n){ const s=pvEl('span','mi',n); s.setAttribute('aria-hidden','true'); return s; }
+function pvTouch(){ pvDirty=true; pvSetMsg('',''); }
+function pvSetMsg(t,k){ const m=document.getElementById('pvMsg'); m.textContent=t; m.className='pv-msg'+(k?' '+k:''); }
+function pvExample(it){ return pvToStore(it.text).replace('{naam2}','Lotte').replace('{naam}','Sanne'); }
+function pvRender(){
+  const L=document.getElementById('pvList'); L.innerHTML='';
+  document.getElementById('pvCount').textContent=pvItems.length ? (pvItems.length+' keuze'+(pvItems.length>1?'s':'')) : 'geen keuzes';
+  if(!pvItems.length){ L.appendChild(pvEl('div','pv-empty','Nog geen keuzes — deze preset speelt direct de opname af. Voeg een keuze toe om een keuzevenster te tonen.')); return; }
+  pvItems.forEach(function(it,i){
+    const box=pvEl('div','pv-item');
+    const top=pvEl('div','pv-top'); top.appendChild(pvEl('div','pv-num',String(i+1)));
+    const seg=pvEl('div','pv-seg'); seg.setAttribute('role','group'); seg.setAttribute('aria-label','Soort keuze '+(i+1));
+    PV_TYPES.forEach(function(t){
+      if(t[0]==='preset' && !PV_OTHER.length && it.kind!=='preset') return;
+      const b=pvEl('button',it.kind===t[0]?'on':null,t[1]); b.type='button'; b.setAttribute('aria-pressed', it.kind===t[0]?'true':'false');
+      b.onclick=function(){
+        if(it.kind===t[0]) return;
+        it.kind=t[0];
+        if(t[0]==='name1' && !/\[naam\]/i.test(it.text)) it.text=(it.text?it.text+' ':'')+'[naam]';
+        if(t[0]==='name2'){ if(!/\[naam\]/i.test(it.text)) it.text+=(it.text?' ':'')+'[naam]'; if(!/\[naam 2\]/i.test(it.text)) it.text+=' en [naam 2]'; }
+        if(t[0]==='fixed') it.text=it.text.replace(/\s*(en\s*)?\[naam( 2)?\]/gi,'').trim();
+        if(t[0]==='name1') it.text=it.text.replace(/\s*(en\s*)?\[naam 2\]/gi,'');
+        if(t[0]==='preset' && !it.preset && PV_OTHER.length) it.preset=PV_OTHER[0].id;
+        pvTouch(); pvRender();
+      };
+      seg.appendChild(b);
+    });
+    top.appendChild(seg);
+    const tools=pvEl('div','pv-tools');
+    [['arrow_upward','Omhoog',i===0,function(){ pvItems.splice(i-1,0,pvItems.splice(i,1)[0]); }],
+     ['arrow_downward','Omlaag',i===pvItems.length-1,function(){ pvItems.splice(i+1,0,pvItems.splice(i,1)[0]); }],
+     ['delete','Verwijderen',false,function(){ if(confirm('Keuze “'+(it.label||(i+1))+'” verwijderen?')) pvItems.splice(i,1); }]
+    ].forEach(function(t){
+      const b=pvEl('button','pv-ico'+(t[0]==='delete'?' del':'')); b.type='button'; b.title=t[1]; b.setAttribute('aria-label',t[1]+' (keuze '+(i+1)+')');
+      b.disabled=t[2]; b.appendChild(pvMi(t[0])); b.onclick=function(){ t[3](); pvTouch(); pvRender(); };
+      tools.appendChild(b);
+    });
+    top.appendChild(tools); box.appendChild(top);
+    const f1=pvEl('div','pv-field'); const l1=pvEl('label','label','Knoptekst'); l1.htmlFor='pvLabel'+i;
+    const in1=pvEl('input','input'); in1.id='pvLabel'+i; in1.maxLength=40; in1.value=it.label;
+    in1.placeholder=it.kind==='fixed'?'bijv. Kassa 2':(it.kind==='preset'?'bijv. Engelse versie':'bijv. Met naam');
+    in1.oninput=function(){ it.label=this.value; pvTouch(); };
+    f1.appendChild(l1); f1.appendChild(in1); box.appendChild(f1);
+    if(it.kind==='preset'){
+      const f2=pvEl('div','pv-field'); const l2=pvEl('label','label','Speelt deze opname'); l2.htmlFor='pvPreset'+i;
+      const sel=pvEl('select','input'); sel.id='pvPreset'+i;
+      PV_OTHER.forEach(function(p){ const o=pvEl('option',null,'#'+p.id+' · '+p.name); o.value=p.id; if(String(p.id)===String(it.preset)) o.selected=true; sel.appendChild(o); });
+      sel.onchange=function(){ it.preset=this.value; pvTouch(); };
+      f2.appendChild(l2); f2.appendChild(sel); box.appendChild(f2);
+    } else {
+      const f2=pvEl('div','pv-field'); const l2=pvEl('label','label','Wat Emma zegt'); l2.htmlFor='pvText'+i;
+      const ta=pvEl('textarea','input'); ta.id='pvText'+i; ta.maxLength=300; ta.value=it.text;
+      ta.placeholder=it.kind==='fixed'?'bijv. Attentie, een medewerker voor kassa 2 alstublieft.':'bijv. Attentie [naam], slijterij.';
+      const say=pvEl('div','pv-say');
+      const upd=function(){ say.innerHTML=''; say.appendChild(document.createTextNode(it.kind==='fixed'?'Staat klaar na opslaan: ':'Voorbeeld: ')); say.appendChild(pvEl('b',null,'“'+pvExample(it)+'”')); };
+      ta.oninput=function(){ it.text=this.value; pvTouch(); upd(); };
+      f2.appendChild(l2); f2.appendChild(ta); box.appendChild(f2);
+      const row=pvEl('div','pv-row');
+      const ins=function(tok){ const a=ta.selectionStart||ta.value.length, b=ta.selectionEnd||a; ta.value=ta.value.slice(0,a)+tok+ta.value.slice(b); it.text=ta.value; ta.focus(); ta.selectionStart=ta.selectionEnd=a+tok.length; pvTouch(); upd(); };
+      if(it.kind!=='fixed'){ const c=pvEl('button','pv-chip','+ [naam]'); c.type='button'; c.onclick=function(){ ins('[naam]'); }; row.appendChild(c); }
+      if(it.kind==='name2'){ const c=pvEl('button','pv-chip','+ [naam 2]'); c.type='button'; c.onclick=function(){ ins('[naam 2]'); }; row.appendChild(c); }
+      row.appendChild(say);
+      const pl=pvEl('button','btn btn-sm btn-inline'); pl.type='button'; pl.style.width='auto'; pl.appendChild(pvMi('headphones')); pl.appendChild(document.createTextNode(' Beluisteren'));
+      pl.onclick=function(){ pvListen(it, pl); };
+      row.appendChild(pl); box.appendChild(row); upd();
+    }
+    L.appendChild(box);
+  });
+}
+function pvAdd(){ pvItems.push({kind:'fixed',label:'',text:'',preset:''}); pvTouch(); pvRender(); const n=document.getElementById('pvLabel'+(pvItems.length-1)); if(n) n.focus(); }
+let _pvAudio=null;
+function pvListen(it, btn){
+  const text=pvExample(it).trim(); if(!text){ pvSetMsg('Vul eerst een tekst in','err'); return; }
+  if(_pvAudio){ try{_pvAudio.pause();}catch(_){} }
+  btn.disabled=true; const old=btn.innerHTML; btn.innerHTML='<span class="mi">hourglass_top</span> Bezig…';
+  const done=function(){ btn.disabled=false; btn.innerHTML=old; };
+  fetch("/api/tts/preview",{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text})})
+   .then(r=>r.json()).then(function(j){
+     if(!j.ok){ pvSetMsg(j.error||'Beluisteren mislukt','err'); done(); return; }
+     let n=0; const poll=function(){
+       fetch("/api/tts/status/TKN".replace('TKN',j.token)).then(r=>r.json()).then(function(st){
+         if(st.ready){ _pvAudio=new Audio("/api/tts/download/TKN/wav".replace('TKN',j.token)); _pvAudio.play().catch(function(){}); _pvAudio.onended=done; _pvAudio.onerror=done; setTimeout(done,15000); }
+         else if(++n<40) setTimeout(poll,400); else { pvSetMsg('Beluisteren duurde te lang','err'); done(); }
+       }).catch(done);
+     }; poll();
+   }).catch(function(){ pvSetMsg('Geen verbinding','err'); done(); });
+}
+function pvSave(){
+  const btn=document.getElementById('pvSave'); btn.disabled=true; pvSetMsg('Opslaan…','');
+  const options=pvItems.map(function(it){ return {kind:it.kind,label:it.label,text:pvToStore(it.text),preset:it.preset}; });
+  fetch("/api/preset/4/variants",{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({options:options})})
+   .then(r=>r.json()).then(function(j){
+     btn.disabled=false;
+     if(!j.ok){ pvSetMsg(j.error||'Opslaan mislukt','err'); return; }
+     pvDirty=false; pvSetMsg('Opgeslagen — vaste zinnen worden nu klaargezet','ok');
+   }).catch(function(){ btn.disabled=false; pvSetMsg('Geen verbinding','err'); });
+}
+window.addEventListener('beforeunload',function(e){ if(pvDirty){ e.preventDefault(); e.returnValue=''; } });
+pvRender();
 </script>
   </div>
-  <div class="footer"><a href="#" class="ver-link" onclick="openChangelog();return false" title="Bekijk de changelog">v7.17.0</a> &middot; Demo beheerder &middot; PLUS Audiosysteem</div>
+  <div class="footer"><a href="#" class="ver-link" onclick="openChangelog();return false" title="Bekijk de changelog">v7.18.0</a> &middot; Demo beheerder &middot; PLUS Audiosysteem</div>
 </div></div>
 
 <div id="mb" class="modal-backdrop" onclick="mbBackdropClick(event)">

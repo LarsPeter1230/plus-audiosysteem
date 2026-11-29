@@ -388,6 +388,35 @@ a,button{-webkit-tap-highlight-color:transparent}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
+/* Tablet staand (o.a. Zebra CC6000 10" aan de servicebalie, ±800×1280):
+   grotere tegels, tekst en aanraakknoppen, en de volle breedte/hoogte benutten */
+@media (min-width:700px) and (max-width:1100px) and (orientation:portrait){
+  body{font-size:16.5px}
+  .wrap{padding:16px}
+  .card{width:100%}
+  .tabs a{min-height:48px;padding:12px 18px;font-size:15px}
+  .pill,.topright a,.topright button{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+  label:has(#ttsOutro) + div .btn{min-height:64px;font-size:18px;padding:0 30px}
+  h1{font-size:28px}
+  .card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .card-grid .card-item{padding:22px;display:flex;flex-direction:column;justify-content:space-between;min-height:250px}
+  .card-grid .card-item .material-symbols-outlined{font-size:84px!important}
+  .card-grid .card-item > div[style*="font-weight:700"]{font-size:19px;line-height:1.3}
+  .card-grid .card-item .btn{min-height:64px;font-size:18px}
+  .card-grid .preset-tile-icon{min-height:220px;justify-content:center}
+  .card-grid .preset-tile-icon > div[style*="font-size:12px"]{font-size:16px!important}
+  .btn,.btn-sm{min-height:52px}
+  .input,select{min-height:56px;font-size:17px}
+  #ttsText{min-height:240px;font-size:20px;line-height:1.45}
+  .row .col[style*="max-width:680px"]{max-width:none!important}
+  #ttsPreroll,#ttsOutro{width:26px;height:26px;accent-color:var(--red)}
+  label:has(#ttsPreroll),label:has(#ttsOutro){font-size:17px!important;min-height:44px}
+  .vol-wrap{max-width:none!important}
+  .vol-card,.pr-chan,.pr-now,.sp-player,.sp-explicit,[data-panel="spotify"] .sp-brandbar,[data-panel="spotify"] .vol-card{max-width:none!important}
+  .np-card{width:min(560px,94vw);padding:36px 30px}
+  .np-name{font-size:30px}
+  .np-stop{min-height:76px;font-size:22px}
+}
 </style>
 """
 
@@ -2350,7 +2379,53 @@ PRESETS_BODY = """
 /* 'Nu aan het afspelen'-popup */
 .np-backdrop{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(17,40,20,.60);z-index:10000;padding:20px}
 .np-backdrop.show{display:flex}
-.np-card{width:min(440px,94vw);background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:28px 24px;text-align:center;border-top:6px solid var(--red)}
+.np-card{width:min(440px,94vw);background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:28px 24px;text-align:center}
+.np-spin{width:84px;height:84px;margin:0 auto;border-radius:50%;border:8px solid #eef6e1;border-top-color:var(--red);box-sizing:border-box;animation:npspin .9s linear infinite}
+@keyframes npspin{to{transform:rotate(360deg)}}
+.np-bar{height:8px;border-radius:4px;background:#eef6e1;overflow:hidden;margin:0 0 6px}
+.np-bar>div{height:8px;width:0;background:var(--red);transition:width .3s linear}
+.np-times{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:var(--fg3);margin-bottom:16px}
+/* Keuzepopup (preset-varianten): mobiel = keuzelijst, tablet = twee kolommen */
+.vp-backdrop{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(17,40,20,.60);z-index:9999;padding:16px}
+.vp-backdrop.show{display:flex}
+.vp-card{width:min(440px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35);font-family:'Montserrat','Segoe UI',system-ui,sans-serif;color:#231F20}
+.vp-mobile{padding:22px 18px 18px;display:flex;flex-direction:column;gap:12px}
+.vp-head{display:flex;align-items:center;gap:12px}
+.vp-head .material-symbols-outlined{font-size:40px;color:var(--red)}
+.vp-kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg3)}
+.vp-title{font-size:22px;font-weight:900;line-height:1.15}
+.vp-x{width:44px;height:44px;flex-shrink:0;border-radius:50%;border:1px solid var(--stroke);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;margin-left:auto}
+.vp-x .mi{margin:0;color:var(--fg3);font-size:22px}
+.vp-btn{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:0 16px;border-radius:24px 24px 24px 4px;font:700 16px 'Montserrat',sans-serif;text-align:left;cursor:pointer;border:2px solid var(--red);background:#fff;color:#231F20}
+.vp-btn .mi{margin:0;font-size:26px;color:var(--red)}
+.vp-btn.primary{background:var(--red);color:#fff;font-weight:800;font-size:17px}
+.vp-btn.primary .mi{color:#fff}
+.vp-btn span.t{flex:1}
+.vp-tag{font-size:11px;font-weight:700;opacity:.85}
+.vp-names{border-top:1px solid var(--stroke-light);padding-top:14px;display:flex;flex-direction:column;gap:8px}
+.vp-names label{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--fg3)}
+.vp-row{display:flex;gap:8px}
+.vp-in{flex:none;width:100%;box-sizing:border-box;min-width:0;height:52px;padding:0 14px;border:1px solid var(--stroke-dark);border-radius:12px;font:600 17px 'Montserrat',sans-serif;color:#231F20}
+.vp-go{height:52px;padding:0 18px;border:none;border-radius:24px 24px 24px 4px;background:#231F20;color:#fff;font:800 15px 'Montserrat',sans-serif;display:flex;align-items:center;gap:6px;cursor:pointer;flex-shrink:0}
+.vp-go .mi{margin:0;font-size:22px}
+.vp-go:disabled,.vp-big:disabled{opacity:.45;cursor:not-allowed}
+.vp-prev{font-size:13px;color:var(--fg3)}
+.vp-err{font-size:14px;font-weight:700;color:#c62828}
+.vp-card.tablet{width:min(860px,100%)}
+.vp-tablet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.vp-left{padding:28px;display:flex;flex-direction:column;gap:12px;border-right:1px solid var(--stroke-light)}
+.vp-right{padding:28px;background:#F4F5F3;display:flex;flex-direction:column;gap:18px;justify-content:space-between}
+.vp-opt{display:flex;flex-direction:column;gap:8px;min-height:64px;justify-content:center;padding:12px 18px;border:2px solid var(--stroke-light);border-radius:16px;background:#fff;cursor:pointer;font:700 17px 'Montserrat',sans-serif;text-align:left;color:#231F20;width:100%}
+.vp-opt .l{display:flex;align-items:center;gap:12px}
+.vp-opt .l .mi{margin:0;font-size:26px;color:var(--fg3)}
+.vp-opt.sel{border-color:var(--red);background:#eef6e1;font-weight:800}
+.vp-opt.sel .l .mi{color:var(--red)}
+.vp-say{font-size:34px;font-weight:900;line-height:1.2;word-break:break-word}
+.vp-ready{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:#3d6b00}
+.vp-ready .mi{margin:0;font-size:20px}
+.vp-big{min-height:84px;border:none;border-radius:24px 24px 24px 4px;background:var(--red);color:#fff;font:900 24px 'Montserrat',sans-serif;display:flex;align-items:center;justify-content:center;gap:12px;cursor:pointer}
+.vp-big .mi{margin:0;font-size:36px}
+@media (max-width:759px){.vp-tablet{grid-template-columns:minmax(0,1fr)}.vp-left{border-right:none}.vp-say{font-size:26px}}
 .np-label{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--fg3);margin-bottom:12px}
 .np-icon .material-symbols-outlined{font-size:76px;color:var(--red)}
 .np-name{font-size:24px;font-weight:800;color:var(--green-dark);margin:6px 0 22px;word-break:break-word;line-height:1.2}
@@ -2385,13 +2460,16 @@ PRESETS_BODY = """
   </div>
 </div>
 
+<div id="vpBackdrop" class="vp-backdrop"><div id="vpCard" class="vp-card" role="dialog" aria-modal="true"></div></div>
+
 <div id="nowPlaying" class="np-backdrop">
   <div class="np-card">
-    <div class="np-label">Nu aan het afspelen</div>
+    <div id="npLabel" class="np-label">Nu aan het afspelen</div>
     <div id="npIcon" class="np-icon"><span class="material-symbols-outlined">campaign</span></div>
     <div id="npName" class="np-name">Preset</div>
-    <button class="np-stop" onclick="stopPlayback()"><span class="mi">stop_circle</span> Stop preset</button>
-    <div class="np-hint">Verkeerde gekozen? Tik op stop.</div>
+    <div id="npProg" style="display:none"><div class="np-bar"><div id="npBar"></div></div><div class="np-times"><span id="npT0">0:00</span><span id="npT1">0:00</span></div></div>
+    <button id="npStop" class="np-stop" onclick="stopPlayback()"><span class="mi">stop_circle</span> Stop preset</button>
+    <div id="npHint" class="np-hint">Verkeerde gekozen? Tik op stop.</div>
   </div>
 </div>
 
@@ -2401,7 +2479,16 @@ const SHOW_PLAYING_POPUP = {{ 'true' if show_popup else 'false' }};
 let _npActive=false, _npHideTimer=null, _npEs=null, _npSeen=false, _npShownAt=0, _npPoll=null;
 const NP_MAX_WAIT_MS=8000;   // popup nooit langer laten staan als er nóóit geluid kwam
 
+const PRESET_VARIANTS = {{ preset_variants|safe }};
+const FORCE_TABLET = {{ 'true' if force_tablet else 'false' }};
+function npReset(){
+  document.getElementById('npLabel').textContent='Nu aan het afspelen';
+  document.getElementById('npProg').style.display='none';
+  document.getElementById('npStop').innerHTML='<span class="mi">stop_circle</span> Stop preset';
+  document.getElementById('npHint').textContent='Verkeerde gekozen? Tik op stop.';
+}
 function showNowPlaying(n){
+  _ttsMode=false; npReset();
   const m=PRESET_META[n]||{name:'Preset '+n,icon:''};
   document.getElementById('npName').textContent=m.name;
   document.getElementById('npIcon').innerHTML='<span class="material-symbols-outlined">'+(m.icon||'campaign')+'</span>';
@@ -2422,6 +2509,7 @@ function hideNowPlaying(){
 }
 function npApplyState(d){
   if(!_npActive) return;
+  if(_ttsMode){ npApplyTts(d); return; }
   if(d && d.playing){
     _npSeen=true;                                   // preset speelt écht
     if(_npHideTimer){clearTimeout(_npHideTimer);_npHideTimer=null;}
@@ -2449,12 +2537,205 @@ function npWatch(){
   _npEs.onerror=function(){ try{_npEs.close();}catch(_){} _npEs=null; if(_npActive) setTimeout(npWatch,1500); };
 }
 function playPreset(n){
+  const v=PRESET_VARIANTS[String(n)];
+  if(v && v.length && !_editMode){ openVariants(n); return; }
+  playPresetDirect(n);
+}
+function playPresetDirect(n){
   fetch("{{ url_for('api_play_preset',preset_id=0) }}".replace('/0','/'+n),{method:'POST'}).catch(()=>{});
   if(SHOW_PLAYING_POPUP) showNowPlaying(n);
 }
 function stopPlayback(){
   fetch("{{ url_for('api_stop') }}",{method:'POST'}).catch(()=>{});
+  _ttsMode=false;
   hideNowPlaying();
+}
+
+// ── Keuzepopup: standaard opname of een Emma-variant ──
+let _vp=null, _ttsMode=false, _ttsSeen=false;
+function vpEl(tag, cls, text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!=null) e.textContent=text; return e; }
+function vpIcon(name, cls){ const s=vpEl('span', cls||'mi', name); s.setAttribute('aria-hidden','true'); return s; }
+function vpIsTablet(){ return FORCE_TABLET || window.matchMedia('(min-width:760px)').matches; }
+function vpTitle(n){
+  const nm=(PRESET_META[n]||{}).name||('Preset '+n);
+  const p=nm.split(/\\s+[–-]\\s+/);
+  return p.length>1 ? {kicker:p[0], title:p.slice(1).join(' – ')} : {kicker:'Omroep', title:nm};
+}
+function vpSentence(o, names){
+  let t=o.text||'';
+  t=t.replace('{naam2}', (names[1]||'').trim()||'…').replace('{naam}', (names[0]||'').trim()||'…');
+  return t;
+}
+function vpNamesOk(o, names){
+  for(let i=0;i<(o.names||0);i++){ if(!(names[i]||'').trim()) return false; }
+  return true;
+}
+function openVariants(n){
+  _vp={n:n, opts:PRESET_VARIANTS[String(n)], sel:-1, names:{}, err:''};
+  // tablet: eerste vaste keuze voorselecteren, anders standaard
+  const fixed=_vp.opts.findIndex(o=>!o.names);
+  if(vpIsTablet() && fixed>=0) _vp.sel=fixed;
+  vpRender();
+  document.getElementById('vpBackdrop').classList.add('show');
+}
+function closeVariants(){ _vp=null; document.getElementById('vpBackdrop').classList.remove('show'); }
+document.getElementById('vpBackdrop').addEventListener('click',function(e){ if(e.target===this) closeVariants(); });
+function vpHeader(){
+  const t=vpTitle(_vp.n), h=vpEl('div','vp-head');
+  h.appendChild(vpIcon((PRESET_META[_vp.n]||{}).icon||'campaign','material-symbols-outlined'));
+  const d=vpEl('div'); d.appendChild(vpEl('div','vp-kicker',t.kicker)); d.appendChild(vpEl('div','vp-title',t.title)); h.appendChild(d);
+  return h;
+}
+function vpClose(){
+  const x=vpEl('button','vp-x'); x.type='button'; x.setAttribute('aria-label','Sluiten'); x.appendChild(vpIcon('close')); x.onclick=closeVariants; return x;
+}
+function vpNameInputs(idx, o, onchange){
+  const wrap=vpEl('div'); wrap.style.cssText='display:flex;flex-direction:column;gap:8px';
+  const names=_vp.names[idx]||(_vp.names[idx]=[]);
+  for(let i=0;i<(o.names||0);i++){
+    const inp=vpEl('input','vp-in'); inp.type='text'; inp.maxLength=30; inp.autocomplete='off';
+    inp.placeholder=(o.names>1?('Naam '+(i+1)):'Typ een naam'); inp.value=names[i]||'';
+    inp.id='vpName'+idx+'_'+i; inp.setAttribute('aria-label', inp.placeholder);
+    inp.oninput=function(){ names[i]=this.value; onchange(); };
+    inp.onkeydown=function(e){ if(e.key==='Enter'){ e.preventDefault(); vpSend(idx); } };
+    inp.onclick=function(e){ e.stopPropagation(); };
+    wrap.appendChild(inp);
+  }
+  return wrap;
+}
+function vpRender(){
+  const card=document.getElementById('vpCard'); card.innerHTML='';
+  const tablet=vpIsTablet(); card.classList.toggle('tablet', tablet);
+  (tablet?vpRenderTablet:vpRenderMobile)(card);
+}
+function vpRenderMobile(card){
+  const box=vpEl('div','vp-mobile');
+  const h=vpHeader(); h.appendChild(vpClose()); box.appendChild(h);
+  const std=vpEl('button','vp-btn primary'); std.type='button';
+  std.appendChild(vpIcon('play_circle')); std.appendChild(vpEl('span','t','Standaard oproep')); std.appendChild(vpEl('span','vp-tag','OPNAME'));
+  std.onclick=function(){ closeVariants(); playPresetDirect(_vpN()); };
+  box.appendChild(std);
+  _vp.opts.forEach(function(o, idx){
+    if(o.names) return;
+    const b=vpEl('button','vp-btn'); b.type='button';
+    b.appendChild(vpIcon(o.preset?'translate':'record_voice_over'));
+    b.appendChild(vpEl('span','t', o.preset ? o.label : '“'+o.text.replace(/\\.$/,'')+'”'));
+    if(!o.preset) b.appendChild(vpIcon('bolt'));
+    b.onclick=function(){ vpSend(idx); };
+    box.appendChild(b);
+  });
+  _vp.opts.forEach(function(o, idx){
+    if(!o.names) return;
+    const sec=vpEl('div','vp-names');
+    sec.appendChild(vpEl('label',null,o.label||'Met naam'));
+    const row=vpEl('div','vp-row');
+    if((o.names||0)>1){ row.style.flexDirection='column'; }
+    const prev=vpEl('div','vp-prev');
+    const go=vpEl('button','vp-go'); go.type='button'; go.appendChild(vpIcon('campaign')); go.appendChild(document.createTextNode('Omroepen'));
+    const upd=function(){ const nm=_vp.names[idx]||[]; prev.textContent='Wordt: “'+vpSentence(o,nm).replace(/\\.$/,'')+'”'; go.disabled=!vpNamesOk(o,nm); };
+    const ins=vpNameInputs(idx,o,upd); ins.style.flex='1'; ins.style.minWidth='0';
+    if((o.names||0)>1){ go.style.justifyContent='center'; go.style.height='56px'; }
+    row.appendChild(ins); row.appendChild(go);
+    go.onclick=function(){ vpSend(idx); };
+    sec.appendChild(row); sec.appendChild(prev); upd();
+    box.appendChild(sec);
+  });
+  if(_vp.err) box.appendChild(vpEl('div','vp-err',_vp.err));
+  card.appendChild(box);
+}
+function vpRenderTablet(card){
+  const g=vpEl('div','vp-tablet'), L=vpEl('div','vp-left'), R=vpEl('div','vp-right');
+  L.appendChild(vpHeader());
+  const say=vpEl('div','vp-say'), info=vpEl('div','vp-ready');
+  const big=vpEl('button','vp-big'); big.type='button'; big.appendChild(vpIcon('campaign')); big.appendChild(document.createTextNode('Omroepen'));
+  const upd=function(){
+    const i=_vp.sel, o=i>=0?_vp.opts[i]:null; info.innerHTML='';
+    if(!o){ say.textContent='Standaard oproep'; info.appendChild(vpIcon('graphic_eq')); info.appendChild(document.createTextNode('Bestaande opname')); big.disabled=false; return; }
+    if(o.preset){ say.textContent=o.label; info.appendChild(vpIcon('graphic_eq')); info.appendChild(document.createTextNode('Bestaande opname')); big.disabled=false; return; }
+    const nm=_vp.names[i]||[];
+    say.textContent='“'+vpSentence(o,nm)+'”';
+    if(o.names){ info.appendChild(vpIcon('hourglass_top')); info.appendChild(document.createTextNode('Wordt bij omroepen gemaakt (±2 s)')); }
+    else { info.appendChild(vpIcon('bolt')); info.appendChild(document.createTextNode('Staat klaar — start direct')); }
+    big.disabled=!vpNamesOk(o,nm);
+  };
+  const mk=function(idx, label){
+    const o=idx>=0?_vp.opts[idx]:null, sel=_vp.sel===idx;
+    const b=vpEl(o&&o.names?'div':'button','vp-opt'+(sel?' sel':''));
+    if(b.tagName==='BUTTON') b.type='button'; else { b.tabIndex=-1; }
+    const l=vpEl(o&&o.names?'button':'span','l');
+    if(l.tagName==='BUTTON'){ l.type='button'; l.style.cssText='background:none;border:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left'; }
+    l.appendChild(vpIcon(sel?'radio_button_checked':'radio_button_unchecked')); l.appendChild(document.createTextNode(label));
+    if(o && !o.names && !o.preset){ const z=vpIcon('bolt'); z.style.cssText='margin-left:auto;font-size:20px;color:#3d6b00'; l.appendChild(z); }
+    b.appendChild(l);
+    const pick=function(){ if(_vp.sel!==idx){ _vp.sel=idx; _vp.err=''; vpRender(); const f=document.getElementById('vpName'+idx+'_0'); if(f) f.focus(); } };
+    (l.tagName==='BUTTON'?l:b).onclick=pick;
+    if(o && o.names && sel) b.appendChild(vpNameInputs(idx,o,upd));
+    return b;
+  };
+  L.appendChild(mk(-1,'Standaard oproep'));
+  _vp.opts.forEach(function(o,idx){ L.appendChild(mk(idx, o.label || (o.text||'').replace(/[.,]$/,''))); });
+  const top=vpEl('div'); top.style.cssText='display:flex;justify-content:flex-end'; top.appendChild(vpClose());
+  const mid=vpEl('div'); mid.style.cssText='display:flex;flex-direction:column;gap:10px';
+  mid.appendChild(vpEl('div','vp-kicker','Wordt omgeroepen')); mid.appendChild(say); mid.appendChild(info);
+  if(_vp.err) mid.appendChild(vpEl('div','vp-err',_vp.err));
+  big.onclick=function(){ if(_vp.sel<0){ const n=_vpN(); closeVariants(); playPresetDirect(n); } else vpSend(_vp.sel); };
+  R.appendChild(top); R.appendChild(mid); R.appendChild(big);
+  g.appendChild(L); g.appendChild(R); card.appendChild(g); upd();
+}
+function _vpN(){ return _vp ? _vp.n : 0; }
+function vpSend(idx){
+  if(!_vp) return;
+  const o=_vp.opts[idx], names=(_vp.names[idx]||[]).map(s=>(s||'').trim());
+  if(!vpNamesOk(o,names)){ _vp.err='Vul eerst een naam in.'; vpRender(); return; }
+  const n=_vp.n;
+  fetch("{{ url_for('api_preset_variant',preset_id=0) }}".replace('/0/','/'+n+'/'),{
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({idx:idx, names:names})
+  }).then(r=>r.json().then(j=>({ok:r.ok, j:j}))).then(function(res){
+    if(!res.ok || !res.j.ok){ if(_vp){ _vp.err=(res.j&&res.j.error)||'Omroepen mislukt'; vpRender(); } return; }
+    closeVariants();
+    if(res.j.kind==='preset'){ if(SHOW_PLAYING_POPUP) showNowPlaying(n); }
+    else showTtsStatus(n, res.j.text);
+  }).catch(function(){ if(_vp){ _vp.err='Geen verbinding'; vpRender(); } });
+}
+// Status in de bestaande melding: genereren → omroepen → weg
+function _fmt(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function npSetGenerating(text){
+  document.getElementById('npLabel').textContent='Bezig met genereren…';
+  document.getElementById('npIcon').innerHTML='<div class="np-spin" aria-hidden="true"></div>';
+  document.getElementById('npName').textContent='“'+text+'”';
+  document.getElementById('npProg').style.display='none';
+  document.getElementById('npStop').innerHTML='<span class="mi">cancel</span> Annuleren';
+  document.getElementById('npHint').textContent='Muziek speelt nog door';
+}
+function npSetPlaying(d){
+  if(document.getElementById('npLabel').textContent!=='Aan het omroepen'){
+    document.getElementById('npLabel').textContent='Aan het omroepen';
+    document.getElementById('npIcon').innerHTML='<span class="material-symbols-outlined">campaign</span>';
+    document.getElementById('npStop').innerHTML='<span class="mi">stop_circle</span> Stop omroep';
+    document.getElementById('npHint').textContent='Daarna komt de muziek direct terug';
+    document.getElementById('npProg').style.display='';
+  }
+  const dur=d.dur||0, el=Math.min(dur, d.elapsed||0);
+  document.getElementById('npBar').style.width=(dur?Math.round(el/dur*100):0)+'%';
+  document.getElementById('npT0').textContent=_fmt(el);
+  document.getElementById('npT1').textContent=_fmt(dur);
+}
+function showTtsStatus(n, text){
+  _ttsMode=true; _ttsSeen=false;
+  npSetGenerating(text||'');
+  document.getElementById('nowPlaying').classList.add('show');
+  _npActive=true; _npShownAt=Date.now();
+  if(_npHideTimer){clearTimeout(_npHideTimer);_npHideTimer=null;}
+  if(_npPoll){clearInterval(_npPoll);}
+  _npPoll=setInterval(npPollStatus,300);
+  npPollStatus();
+}
+function npApplyTts(d){
+  const t=(d&&d.tts)||{state:'idle'};
+  if(t.state==='generating'){ _ttsSeen=true; npSetGenerating(t.text||''); return; }
+  if(t.state==='playing'){ _ttsSeen=true; npSetPlaying(t); return; }
+  if(_ttsSeen || Date.now()-_npShownAt>20000){ _ttsMode=false; hideNowPlaying(); }
 }
 window.addEventListener('load',()=>{if(typeof ensureLock==="function")ensureLock('presets');});
 
@@ -3592,13 +3873,13 @@ BEHEER_BODY = """
       <div class="col"><div class="label">Authentication password</div>
         <input class="input" type="password" id="sipAuthPass" placeholder="{{ '••••••••  (leeg = ongewijzigd)' if settings.sip_auth_pass else 'wachtwoord' }}" autocomplete="new-password"></div>
       <div class="col"><div class="label">Registrar hostname of IP</div>
-        <input class="input" id="sipReg" placeholder="bijv. pluskoelhuis.my3cx.nl" autocomplete="off" value="{{ settings.sip_registrar_host or '' }}"></div>
+        <input class="input" id="sipReg" placeholder="bijv. winkel.my3cx.nl" autocomplete="off" value="{{ settings.sip_registrar_host or '' }}"></div>
     </div>
     <div class="row">
       <div class="col"><div class="label">Registrar SIP-poort</div>
         <input class="input" type="number" id="sipRegPort" value="{{ settings.sip_registrar_port or 5060 }}"></div>
       <div class="col"><div class="label">Outbound Proxy (SBC) adres</div>
-        <input class="input" id="sipSbc" placeholder="bijv. 10.0.13.254" autocomplete="off" value="{{ settings.sip_sbc_host or '' }}"></div>
+        <input class="input" id="sipSbc" placeholder="bijv. 10.0.0.254" autocomplete="off" value="{{ settings.sip_sbc_host or '' }}"></div>
     </div>
     <div class="row">
       <div class="col"><div class="label">Outbound Proxy (SBC) poort</div>

@@ -39,7 +39,7 @@ import os, json, re, time, threading, subprocess, signal, glob, tempfile, secret
 from datetime import datetime, date
 from urllib.parse import urlencode
 import urllib.request, urllib.error
-import hashlib, tarfile
+import hashlib, tarfile, wave
 
 try:
     import fcntl
@@ -116,7 +116,7 @@ def _save_json(path, obj):
 # State laden
 # ──────────────────────────────────────────────
 SETTINGS_DEFAULTS = {
-    "version": "v7.16.0",
+    "version": "v7.17.0",
     "onboarded": False,           # eerste-keer-wizard doorlopen? (verse install = False)
     "demo_mode": False,           # demo: audio via dit apparaat (laptop), geen winkelhardware
     "eq_spot": [50, 50, 50, 50, 50, 50, 50, 50, 50, 50],   # 10-band Spotify-EQ (0-100, 50=vlak)
@@ -2810,6 +2810,19 @@ def _tts_generate_to_wav(text, voice, wpm):
     return tmpwav
 
 
+# Live omroepstatus voor de melding op de presetpagina
+_tts_now = {"state": "idle", "text": "", "dur": 0.0, "t0": 0.0}
+
+def _tts_set_now(state, text="", dur=0.0):
+    _tts_now.update(state=state, text=text, dur=round(dur, 2), t0=time.time())
+
+def _wav_duration(path):
+    try:
+        with wave.open(path, "rb") as w:
+            return w.getnframes() / float(w.getframerate() or 1)
+    except Exception:
+        return 0.0
+
 def tts_speak_async(text, voice="", wpm=165, gain_pct=DEFAULT_TTS_GAIN,
                     use_preroll=False, use_outro=False, save_token: str = "",
                     log_user: str = "", log_ip: str = ""):
@@ -2827,8 +2840,10 @@ def tts_speak_async(text, voice="", wpm=165, gain_pct=DEFAULT_TTS_GAIN,
 
     # Eerst de audio klaarzetten, pas daarna de muziek wegdraaien: genereren
     # (Edge via internet, evt. herhaalpogingen) mag nooit stilte opleveren.
+    _tts_set_now("generating", text)
     wav_path = _tts_generate_to_wav(text, voice, wpm)
     if not wav_path:
+        _tts_set_now("idle")
         return
     if save_token:
         with _tts_cache_lock:
@@ -2847,6 +2862,7 @@ def tts_speak_async(text, voice="", wpm=165, gain_pct=DEFAULT_TTS_GAIN,
     with duck_lock:
         if _stop_requested:
             _stop_requested = False
+            _tts_set_now("idle")
         else:
             prev_bg = get_bg_volume_pct()
             set_pst_gain(max(0, min(200, int(gain_pct))))
@@ -2857,7 +2873,9 @@ def tts_speak_async(text, voice="", wpm=165, gain_pct=DEFAULT_TTS_GAIN,
                 threading.Thread(target=pi_duck, daemon=True).start()
             _duck_local(prev_bg, secs=0)
             if not _stop_requested:
+                _tts_set_now("playing", text, _wav_duration(play_path))
                 _play_file_to_pst(play_path)
+            _tts_set_now("idle")
 
             t_unduck = threading.Thread(target=pi_unduck, daemon=True)
             if PI_ENABLED:
@@ -2966,8 +2984,10 @@ def _seed_automations():
     out.append({"id": nid, "name": "Avond omroep sluit", "enabled": True, "last_run": 0,
                 "triggers": [{"time": "20:50", "days": wk}, {"time": "20:55", "days": wk},
                              {"time": "18:50", "days": ["Sun"]}, {"time": "18:55", "days": ["Sun"]}],
-                "actions": [{"type": "preset_sequence", "presets": [1, 10],
-                             "intro": True, "outro": True}]}); nid += 1
+                "actions": [{"type": "preset_sequence", "presets": [1],
+                             "intro": True, "outro": False},
+                            {"type": "tts", "text": "Dear customers, in a few moments our store will be closing. We kindly ask you to make your way to the checkout. We wish you a pleasant evening and hope to see you again soon.",
+                             "gain": DEFAULT_TTS_GAIN, "intro": False, "outro": True}]}); nid += 1
     # HA-voorbeeld 2: ochtend RCA aan + volume 65
     out.append({"id": nid, "name": "Ochtend: PLUS Radio aan + volume", "enabled": True,
                 "last_run": 0,
@@ -3250,6 +3270,7 @@ def current_state():
     return {"volume":bg,"mute_status":"Muted" if _bg_muted else "Unmuted",
             "muted":_bg_muted,"bg":bg,"bg_before":_bg_vol_before,"pst":pst,
             "rca_running":rca_running(),"playing":playing,
+            "tts":{**_tts_now, "elapsed": round(time.time() - _tts_now["t0"], 2)},
             "plusradio_title":lisa_current_title(),"plusradio_channel":lisa_current_channel(),
             **_pr_enrich_fields(),
             "ts":time.time()}
@@ -3900,6 +3921,8 @@ def presets_page():
     return render_layout(render_template_string(
         PRESETS_BODY, cards=Markup(_preset_cards_html()), admin=is_admin(),
         preset_meta=Markup(json.dumps(meta, ensure_ascii=False)),
+        preset_variants=Markup(json.dumps(load_preset_variants(), ensure_ascii=False).replace("</", "<\\/")),
+        force_tablet=((current_user() or {}).get("preset_popup_layout") == "tablet"),
         show_popup=bool(settings.get("show_playing_popup", False))), "presets")
 
 # ─── TTS ───
@@ -6111,6 +6134,76 @@ def api_play_preset(preset_id):
 # ──────────────────────────────────────────────
 # TTS API endpoints
 # ──────────────────────────────────────────────
+# ─── Preset-keuzes: standaard opname of een Emma-variant ───
+# Per winkel aanpasbaar in ~/omroepweb/preset_variants.json (vaste namen horen daar, niet in de code)
+PRESET_VARIANTS_JSON = os.path.join(APP_DIR, "preset_variants.json")
+PRESET_VARIANTS_DEFAULT = {
+    "1":  [{"label": "Engelse versie", "text": "Dear customers, in a few moments our store will be closing. We kindly ask you to make your way to the checkout. We wish you a pleasant evening and hope to see you again soon."}],
+    "2":  [{"label": "Met naam", "text": "Attentie {naam}, slijterij.", "names": 1}],
+    "3":  [{"label": "Met naam", "text": "Attentie {naam}, voor assistentie bij de emballage-automaat alstublieft.", "names": 1}],
+    "4":  [{"label": "Met namen", "text": "Attentie {naam} en {naam2}, winkelwagens aanvullen alstublieft.", "names": 2}],
+    "5":  [{"label": "Kassa 2", "text": "Attentie, medewerker voor kassa 2 alstublieft."},
+           {"label": "Kassa 3", "text": "Attentie, medewerker voor kassa 3 alstublieft."},
+           {"label": "Servicebalie", "text": "Attentie, medewerker voor de servicebalie alstublieft."}],
+    "6":  [{"label": "Met naam", "text": "Attentie {naam}, voor de broodafdeling alstublieft.", "names": 1}],
+    "13": [{"label": "Kassa 2 opent", "text": "Beste klanten, kassa 2 opent voor u. U mag uw producten alvast op de band leggen."},
+           {"label": "Kassa 3 opent", "text": "Beste klanten, kassa 3 opent voor u. U mag uw producten alvast op de band leggen."}],
+}
+_NAME_RE = re.compile(r"^[^\W\d_](?:[^\W\d_]|[ '\-.])*$")
+
+def load_preset_variants():
+    if not os.path.exists(PRESET_VARIANTS_JSON):
+        _save_json(PRESET_VARIANTS_JSON, PRESET_VARIANTS_DEFAULT)
+    data = _load_json(PRESET_VARIANTS_JSON, PRESET_VARIANTS_DEFAULT)
+    return data if isinstance(data, dict) else PRESET_VARIANTS_DEFAULT
+
+def _pregen_variant_audio():
+    """Vaste zinnen (zonder naam) alvast als Emma-opname in de cache zetten,
+    zodat ze direct starten. Namen worden pas bij gebruik gemaakt."""
+    time.sleep(20)
+    for opts in load_preset_variants().values():
+        for o in opts:
+            t = (o.get("text") or "").strip()
+            if not t or "{" in t:
+                continue
+            w = _tts_generate_to_wav(t, "", 165)
+            if w:
+                try: os.remove(w)
+                except Exception: pass
+
+@app.route("/api/preset/<int:preset_id>/variant", methods=["POST"])
+def api_preset_variant(preset_id):
+    if not is_logged_in(): abort(401)
+    if not can_preset(preset_id): abort(403)
+    data = request.get_json(silent=True) or {}
+    opts = load_preset_variants().get(str(preset_id)) or []
+    try: opt = opts[int(data.get("idx", -1))]
+    except (ValueError, IndexError, TypeError):
+        return jsonify(ok=False, error="Onbekende keuze"), 400
+    _u, _ip = current_username(), client_ip()
+    if opt.get("preset"):
+        threading.Thread(target=play_preset_async, args=(int(opt["preset"]),),
+                         kwargs={"log_user": _u, "log_ip": _ip}, daemon=True).start()
+        return jsonify(ok=True, kind="preset")
+    names = [re.sub(r"\s+", " ", str(n or "")).strip()[:30] for n in (data.get("names") or [])]
+    need = int(opt.get("names") or 0)
+    if len(names) < need or any(not _NAME_RE.match(n) for n in names[:need]):
+        return jsonify(ok=False, error="Vul een geldige naam in"), 400
+    text = opt.get("text") or ""
+    text = text.replace("{naam}", names[0] if need >= 1 else "")
+    text = text.replace("{naam2}", names[1] if need >= 2 else "")
+    _hit = _blocked_hit(text)
+    if _hit:
+        log_action(f"Preset-variant geblokkeerd (woord '{_hit}')", source="tts", user=_u, ip=_ip)
+        return jsonify(ok=False, blocked=True, error=f"Geblokkeerd woord: '{_hit}'"), 400
+    flag_obj = preset_flags.get(str(preset_id)) or {}
+    threading.Thread(
+        target=tts_speak_async,
+        args=(text, "", 165, max(0, min(200, int(settings.get("tts_gain") or DEFAULT_TTS_GAIN))),
+              bool(flag_obj.get("preroll_enabled", True)), bool(flag_obj.get("outro_enabled", True)), ""),
+        kwargs={"log_user": _u, "log_ip": _ip}, daemon=True).start()
+    return jsonify(ok=True, kind="tts", text=text)
+
 @app.route("/api/tts/say", methods=["POST"])
 def api_tts_say():
     if not is_logged_in() and not _ha_auth_ok(): abort(401)
@@ -7447,6 +7540,7 @@ if __name__ == "__main__":
     except Exception:
         pass
     threading.Thread(target=_startup_audio, daemon=True).start()
+    threading.Thread(target=_pregen_variant_audio, daemon=True).start()
     threading.Thread(target=_lisa_loop, daemon=True).start()
     threading.Thread(target=_sip_supervisor_loop, daemon=True).start()   # baresip aan/uit + crash-herstel
     threading.Thread(target=_sip_ctrl_loop, daemon=True).start()         # SIP-events + belafhandeling

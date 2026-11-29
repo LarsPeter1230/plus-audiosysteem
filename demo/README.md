@@ -7,7 +7,7 @@ Bedoeld om de interface te tonen; geluid werkt niet (dat vereist de echte server
 **Live:** https://larspeter1230.github.io/plus-audiosysteem/ (actief zodra de repo publiek is).
 
 ## Opnieuw genereren
-1. Draai een instantie van de app en haal de gerenderde pagina's op naar `/tmp/demo_src/`
+1. Draai een demo-instantie met NEP-data (nooit winkeldata) en haal de gerenderde pagina's op naar een map
    (`volume.html`, `onboarding.html`, `presets.html`, `tts.html`).
-2. `python3 demo/build_demo.py` → schrijft de statische site naar `/tmp/demo/`.
+2. `python3 demo/build_demo.py <bronmap> <gh-pages-worktree> <cache-versie>` → statische site. Emma-opnames voor de keuzepopup staan in `tts/` (+ `tts/index.json`), gemaakt met edge-tts.
 3. Push de inhoud van `/tmp/demo/` naar de `gh-pages`-branch.

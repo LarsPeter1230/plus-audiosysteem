@@ -42,6 +42,11 @@ for p in PAGES:
     open(os.path.join(OUT, p + ".html"), "w").write(s)
     print("built", p, len(s))
 
+if os.path.isdir(os.path.join(HERE, "static")):
+    os.makedirs(os.path.join(OUT, "static"), exist_ok=True)
+    for f in os.listdir(os.path.join(HERE, "static")):
+        shutil.copy(os.path.join(HERE, "static", f), os.path.join(OUT, "static", f))
+
 for f in ("mock.js", "brands.js"):
     if os.path.exists(os.path.join(HERE, f)):
         shutil.copy(os.path.join(HERE, f), os.path.join(OUT, f))

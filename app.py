@@ -116,7 +116,7 @@ def _save_json(path, obj):
 # State laden
 # ──────────────────────────────────────────────
 SETTINGS_DEFAULTS = {
-    "version": "v7.17.0",
+    "version": "v7.18.0",
     "onboarded": False,           # eerste-keer-wizard doorlopen? (verse install = False)
     "demo_mode": False,           # demo: audio via dit apparaat (laptop), geen winkelhardware
     "eq_spot": [50, 50, 50, 50, 50, 50, 50, 50, 50, 50],   # 10-band Spotify-EQ (0-100, 50=vlak)
@@ -6142,9 +6142,9 @@ PRESET_VARIANTS_DEFAULT = {
     "2":  [{"label": "Met naam", "text": "Attentie {naam}, slijterij.", "names": 1}],
     "3":  [{"label": "Met naam", "text": "Attentie {naam}, voor assistentie bij de emballage-automaat alstublieft.", "names": 1}],
     "4":  [{"label": "Met namen", "text": "Attentie {naam} en {naam2}, winkelwagens aanvullen alstublieft.", "names": 2}],
-    "5":  [{"label": "Kassa 2", "text": "Attentie, medewerker voor kassa 2 alstublieft."},
-           {"label": "Kassa 3", "text": "Attentie, medewerker voor kassa 3 alstublieft."},
-           {"label": "Servicebalie", "text": "Attentie, medewerker voor de servicebalie alstublieft."}],
+    "5":  [{"label": "Kassa 2", "text": "Attentie, een medewerker voor kassa 2 alstublieft."},
+           {"label": "Kassa 3", "text": "Attentie, een medewerker voor kassa 3 alstublieft."},
+           {"label": "Servicebalie", "text": "Attentie, een medewerker voor de servicebalie alstublieft."}],
     "6":  [{"label": "Met naam", "text": "Attentie {naam}, voor de broodafdeling alstublieft.", "names": 1}],
     "13": [{"label": "Kassa 2 opent", "text": "Beste klanten, kassa 2 opent voor u. U mag uw producten alvast op de band leggen."},
            {"label": "Kassa 3 opent", "text": "Beste klanten, kassa 3 opent voor u. U mag uw producten alvast op de band leggen."}],
@@ -6171,6 +6171,70 @@ def _pregen_variant_audio():
                 try: os.remove(w)
                 except Exception: pass
 
+def _clean_variant(o):
+    """Valideer één keuze uit de bewerkpagina; geeft (optie, fout) terug."""
+    label = re.sub(r"\s+", " ", str(o.get("label") or "")).strip()[:40]
+    kind  = str(o.get("kind") or "fixed")
+    if not label:
+        return None, "Elke keuze heeft een knoptekst nodig"
+    if kind == "preset":
+        try: pid = int(o.get("preset"))
+        except (TypeError, ValueError): return None, f"Kies een opname bij '{label}'"
+        if not os.path.exists(os.path.join(PRESETS, f"{pid}.wav")):
+            return None, f"Opname {pid} bestaat niet ('{label}')"
+        return {"label": label, "preset": pid}, None
+    text = re.sub(r"\s+", " ", str(o.get("text") or "")).strip()[:300]
+    if not text:
+        return None, f"Vul in wat Emma zegt bij '{label}'"
+    names = {"fixed": 0, "name1": 1, "name2": 2}.get(kind, 0)
+    has1, has2 = "{naam}" in text, "{naam2}" in text
+    if names == 0 and (has1 or has2):
+        return None, f"'{label}' is een vaste zin maar bevat [naam]; kies 'Met naam'"
+    if names >= 1 and not has1:
+        return None, f"Zet [naam] in de tekst van '{label}'"
+    if names == 2 and not has2:
+        return None, f"Zet ook [naam 2] in de tekst van '{label}'"
+    if names == 1 and has2:
+        return None, f"'{label}' gebruikt [naam 2]; kies 'Met twee namen'"
+    if re.search(r"\{(?!naam\}|naam2\})", text):
+        return None, f"Onbekende {{…}} in de tekst van '{label}'"
+    _hit = _blocked_hit(text.replace("{naam}", "").replace("{naam2}", ""))
+    if _hit:
+        return None, f"Geblokkeerd woord '{_hit}' in '{label}'"
+    out = {"label": label, "text": text}
+    if names: out["names"] = names
+    return out, None
+
+@app.route("/api/preset/<int:preset_id>/variants", methods=["POST"])
+def api_preset_variants_save(preset_id):
+    admin_required()
+    if not os.path.exists(os.path.join(PRESETS, f"{preset_id}.wav")):
+        abort(404)
+    data = request.get_json(silent=True) or {}
+    opts = []
+    for o in (data.get("options") or [])[:12]:
+        c, err = _clean_variant(o if isinstance(o, dict) else {})
+        if err:
+            return jsonify(ok=False, error=err), 400
+        opts.append(c)
+    allv = load_preset_variants()
+    if opts: allv[str(preset_id)] = opts
+    else:    allv.pop(str(preset_id), None)
+    _save_json(PRESET_VARIANTS_JSON, allv)
+    log_action(f"Keuzes van preset {preset_id} aangepast ({len(opts)})", source="admin",
+               user=current_username(), ip=client_ip())
+
+    def _pregen():
+        for o in opts:
+            t = o.get("text") or ""
+            if t and "{" not in t:
+                w = _tts_generate_to_wav(t, "", 165)
+                if w:
+                    try: os.remove(w)
+                    except Exception: pass
+    threading.Thread(target=_pregen, daemon=True).start()
+    return jsonify(ok=True, options=opts)
+
 @app.route("/api/preset/<int:preset_id>/variant", methods=["POST"])
 def api_preset_variant(preset_id):
     if not is_logged_in(): abort(401)
@@ -6196,11 +6260,11 @@ def api_preset_variant(preset_id):
     if _hit:
         log_action(f"Preset-variant geblokkeerd (woord '{_hit}')", source="tts", user=_u, ip=_ip)
         return jsonify(ok=False, blocked=True, error=f"Geblokkeerd woord: '{_hit}'"), 400
-    flag_obj = preset_flags.get(str(preset_id)) or {}
+    # Emma-varianten altijd met preroll + outro, net als een echte personeelsoproep
     threading.Thread(
         target=tts_speak_async,
         args=(text, "", 165, max(0, min(200, int(settings.get("tts_gain") or DEFAULT_TTS_GAIN))),
-              bool(flag_obj.get("preroll_enabled", True)), bool(flag_obj.get("outro_enabled", True)), ""),
+              True, True, ""),
         kwargs={"log_user": _u, "log_ip": _ip}, daemon=True).start()
     return jsonify(ok=True, kind="tts", text=text)
 
@@ -6481,6 +6545,11 @@ def edit_preset_page(preset_id):
         outro_on=bool(flag_obj.get("outro_enabled", True)),
         ok=request.args.get("ok") == "1",
         icons_json=Markup(json.dumps(PRESET_ICON_SUGGESTIONS)),
+        variants_json=Markup(json.dumps(load_preset_variants().get(str(preset_id)) or [],
+                                        ensure_ascii=False).replace("</", "<\\/")),
+        other_presets_json=Markup(json.dumps(
+            [{"id": i, "name": preset_names.get(str(i), f"Preset {i}")} for i in list_preset_ids() if i != preset_id],
+            ensure_ascii=False).replace("</", "<\\/")),
     )
     return render_layout(render_template_string(PRESET_EDIT_BODY, **ctx), "presets")
 

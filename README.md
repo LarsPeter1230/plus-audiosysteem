@@ -33,13 +33,27 @@ web-UI en doorloop de **onboarding** (admin, huisstijl, audio testen, PLUS Radio
 
 ## Screenshots
 
-| Onboarding-wizard | Muziek + EQ & Visualizer |
-|---|---|
-| ![Onboarding](docs/screenshots/onboarding.png) | ![EQ & Visualizer](docs/screenshots/eq-visualizer.png) |
+**Presets met keuzepopup** — standaard opname of een omroep door Emma (vaste zin, met naam of met twee namen):
 
-| Muziek (PLUS Radio + Spotify) | Inloggen |
+| Tablet: twee kolommen | Telefoon: keuzelijst | Live status in de melding |
+|---|---|---|
+| ![Keuzepopup tablet](docs/screenshots/preset-keuze-tablet.jpg) | ![Keuzepopup telefoon](docs/screenshots/preset-keuze-mobiel.png) | ![Omroepstatus](docs/screenshots/omroepstatus.png) |
+
+**Preset bewerken** — naam, icoon, gain en opties links; de keuzes in de popup rechts (toevoegen, volgorde, beluisteren):
+
+![Preset bewerken](docs/screenshots/preset-bewerken.jpg)
+
+| Muziek (PLUS Radio + Spotify) | EQ & Visualizer |
 |---|---|
-| ![Muziek](docs/screenshots/muziek.png) | ![Login](docs/screenshots/login.png) |
+| ![Muziek](docs/screenshots/muziek.jpg) | ![EQ & Visualizer](docs/screenshots/eq-visualizer.jpg) |
+
+| Beheer | Servicebalie-tablet (10", staand) |
+|---|---|
+| ![Beheer](docs/screenshots/beheer.jpg) | ![Servicebalie-tablet](docs/screenshots/servicebalie-tablet.png) |
+
+| Onboarding-wizard | Inloggen |
+|---|---|
+| ![Onboarding](docs/screenshots/onboarding.png) | ![Login](docs/screenshots/login.png) |
 
 ## Functies (kort)
 
@@ -49,7 +63,17 @@ web-UI en doorloop de **onboarding** (admin, huisstijl, audio testen, PLUS Radio
 - **EQ & Visualizer**: 10-bands EQ per bron (Spotify via `alsaequal`, PLUS Radio via een
   ffmpeg-filter) met dB-waarden en presets; live visualizer (PLUS Radio = echt spectrum van de
   line-in, server-side FFT; Spotify = meebewegende animatie).
-- **Presets / jingles** en **Text-to-Speech**-omroepen met in-/uitfaden van de muziek.
+- **Presets / jingles** met een **keuzepopup**: de standaard opname, of een omroep door **Emma**
+  (vaste zin, met één of twee namen, of een andere opname). Alles in te stellen op
+  **Preset bewerken**; vaste zinnen staan vooraf klaar en starten direct.
+- **Text-to-Speech**: Microsoft **Edge-TTS** (standaardstem *Emma*) met herhaalpogingen en een
+  opnamecache; valt alleen bij een storing terug op **Piper** (*Pim*, offline). De audio wordt
+  eerst gemaakt terwijl de muziek doorspeelt; daarna gaat de muziek direct weg, volgt de omroep
+  (met preroll/outro) en komt de muziek meteen terug.
+- **Live omroepstatus**: de melding toont "Bezig met genereren…" → "Aan het omroepen" met
+  voortgang en stopknop.
+- **Live omroep via de telefoon** (3CX/SIP): bel een extensie en spreek live om.
+- **Tablet-weergave** voor de servicebalie (bijv. Zebra 10" staand): grotere tegels en knoppen.
 - **Reclame-automatiek**: detecteert reclames op PLUS Radio en speelt ze netjes **tussen de
   nummers** over Spotify; laatste opnames zijn te downloaden.
 - **Automatiseringen** (Home-Assistant-stijl: triggers, voorwaarden, acties, webhooks).
@@ -116,8 +140,10 @@ draait op GitHub Pages — geen installatie nodig:
 
 **https://larspeter1230.github.io/plus-audiosysteem/**
 
-> Toont de volledige UI (Muziek, EQ & Visualizer, onboarding); geluid werkt niet in de
-> browser-demo. Bron + generator staan in [`demo/`](demo/) en op de `gh-pages`-branch.
+> Toont de volledige UI van de laatste versie (Muziek, EQ & Visualizer, Presets met keuzepopup,
+> Preset bewerken, Text to Speech, Beheer, Gebruikers, Logs) met voorbeelddata. Presets spelen een
+> voorbeeldopname; de keuzepopup gebruikt vooraf opgenomen Emma-zinnen (andere namen → browserstem).
+> Bron + generator staan in [`demo/`](demo/) en op de `gh-pages`-branch.
 
 ## Demo-modus
 

@@ -3907,8 +3907,6 @@ ALL_EDGE_VOICES = [
     {"value": "en-US-EmmaMultilingualNeural", "label": "Emma (vrouw, meertalig)"},
     {"value": "nl-NL-MaartenNeural", "label": "Maarten (man, NL)"},
     {"value": "nl-NL-ColetteNeural", "label": "Colette (vrouw, NL)"},
-    {"value": "nl-BE-ArnaudNeural",  "label": "Arnaud (man, BE)"},
-    {"value": "nl-BE-DenaNeural",    "label": "Dena (vrouw, BE)"},
 ]
 
 def _tts_voice_options_html():

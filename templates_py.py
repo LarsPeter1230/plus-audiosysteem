@@ -3183,8 +3183,6 @@ BEHEER_BODY = """
             <option value="en-US-EmmaMultilingualNeural" {% if settings.tts_edge_voice=='en-US-EmmaMultilingualNeural' %}selected{% endif %}>Emma (vrouw, meertalig)</option>
             <option value="nl-NL-MaartenNeural" {% if settings.tts_edge_voice=='nl-NL-MaartenNeural' %}selected{% endif %}>Maarten (man, NL)</option>
             <option value="nl-NL-ColetteNeural" {% if settings.tts_edge_voice=='nl-NL-ColetteNeural' %}selected{% endif %}>Colette (vrouw, NL)</option>
-            <option value="nl-BE-ArnaudNeural"  {% if settings.tts_edge_voice=='nl-BE-ArnaudNeural'  %}selected{% endif %}>Arnaud (man, BE)</option>
-            <option value="nl-BE-DenaNeural"    {% if settings.tts_edge_voice=='nl-BE-DenaNeural'    %}selected{% endif %}>Dena (vrouw, BE)</option>
           </select>
           <div class="label">Piper-stem (offline fallback)</div>
           <select class="input" name="tts_piper_default_model">

@@ -3175,17 +3175,24 @@ BEHEER_BODY = """
           <h3>Text to Speech-engine &amp; stem</h3>
           <div class="label">Engine</div>
           <select class="input" name="tts_engine" style="margin-bottom:10px">
-            <option value="edge"   {% if settings.tts_engine=='edge'   %}selected{% endif %}>Edge Text to Speech (Microsoft)</option>
-            <option value="piper"  {% if settings.tts_engine=='piper'  %}selected{% endif %}>Piper (offline)</option>
-            <option value="espeak" {% if settings.tts_engine=='espeak' %}selected{% endif %}>eSpeak (fallback)</option>
+            <option value="edge"   {% if settings.tts_engine!='piper' %}selected{% endif %}>Edge Text to Speech (Microsoft) &mdash; Piper als fallback</option>
+            <option value="piper"  {% if settings.tts_engine=='piper' %}selected{% endif %}>Alleen Piper (offline)</option>
           </select>
-          <div class="label">Edge Text to Speech stem</div>
-          <select class="input" name="tts_edge_voice">
+          <div class="label">Edge Text to Speech stem (standaard)</div>
+          <select class="input" name="tts_edge_voice" style="margin-bottom:10px">
+            <option value="en-US-EmmaMultilingualNeural" {% if settings.tts_edge_voice=='en-US-EmmaMultilingualNeural' %}selected{% endif %}>Emma (vrouw, meertalig)</option>
             <option value="nl-NL-MaartenNeural" {% if settings.tts_edge_voice=='nl-NL-MaartenNeural' %}selected{% endif %}>Maarten (man, NL)</option>
             <option value="nl-NL-ColetteNeural" {% if settings.tts_edge_voice=='nl-NL-ColetteNeural' %}selected{% endif %}>Colette (vrouw, NL)</option>
             <option value="nl-BE-ArnaudNeural"  {% if settings.tts_edge_voice=='nl-BE-ArnaudNeural'  %}selected{% endif %}>Arnaud (man, BE)</option>
             <option value="nl-BE-DenaNeural"    {% if settings.tts_edge_voice=='nl-BE-DenaNeural'    %}selected{% endif %}>Dena (vrouw, BE)</option>
           </select>
+          <div class="label">Piper-stem (offline fallback)</div>
+          <select class="input" name="tts_piper_default_model">
+            {% for m in piper_models %}
+            <option value="{{ m.name }}" {% if m.name==piper_current %}selected{% endif %}>{{ m.label }}</option>
+            {% endfor %}
+          </select>
+          <div class="hint" style="font-size:12px;opacity:.7;margin-top:6px">Edge wordt tot 4&times; geprobeerd; eerder omgeroepen teksten komen direct uit de cache. Pas als Edge echt onbereikbaar is spreekt Piper.</div>
         </div>
       </div>
       <div class="col">

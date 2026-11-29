@@ -116,7 +116,7 @@ def _save_json(path, obj):
 # State laden
 # ──────────────────────────────────────────────
 SETTINGS_DEFAULTS = {
-    "version": "v7.13.1",
+    "version": "v7.16.0",
     "onboarded": False,           # eerste-keer-wizard doorlopen? (verse install = False)
     "demo_mode": False,           # demo: audio via dit apparaat (laptop), geen winkelhardware
     "eq_spot": [50, 50, 50, 50, 50, 50, 50, 50, 50, 50],   # 10-band Spotify-EQ (0-100, 50=vlak)
@@ -135,7 +135,8 @@ SETTINGS_DEFAULTS = {
     "tts_lock_enabled": False,
     "tts_lock_seconds": 30,
     "tts_engine": "edge",
-    "tts_edge_voice": "nl-NL-MaartenNeural",
+    "tts_edge_voice": "en-US-EmmaMultilingualNeural",
+    "tts_piper_default_model": "nl_NL-pim-medium.onnx",
     "tts_preroll_enabled": True,
     "tts_outro_enabled": False,
     "tts_gain": 100,
@@ -2544,26 +2545,26 @@ def _fade_ducking(bg_from, bg_to, spot_from, spot_to, secs=_DUCK_FADE_SECS,
         if not (do_bg or do_spot): break
         time.sleep(secs / steps)
 
-def _duck_local(prev_bg: int):
-    """Muziek zacht wegfaden vóór een omroep (preset/TTS)."""
+def _duck_local(prev_bg: int, secs=_DUCK_FADE_SECS):
+    """Muziek wegdraaien vóór een omroep (preset: zachte fade, TTS: direct)."""
     global _spot_vol_before
     lvl = _omroep_bg_level()
     try: cur_spot = get_mixer(MIXER_SPOT)[0]
     except Exception: cur_spot = _spot_vol_before
     if cur_spot > lvl:
         _spot_vol_before = cur_spot          # caststand onthouden voor herstel
-    _fade_ducking(prev_bg, lvl, cur_spot, lvl,
+    _fade_ducking(prev_bg, lvl, cur_spot, lvl, secs=secs,
                   do_bg=(not _bg_muted and prev_bg > lvl),
                   do_spot=(cur_spot > lvl))
 
-def _unduck_local(prev_bg: int):
-    """Muziek na de omroep weer zacht omhoog faden."""
+def _unduck_local(prev_bg: int, secs=_DUCK_FADE_SECS):
+    """Muziek na de omroep weer terug (preset: zachte fade, TTS: direct)."""
     lvl = _omroep_bg_level()
     try: bg_now = get_bg_volume_pct()
     except Exception: bg_now = lvl
     try: spot_now = get_mixer(MIXER_SPOT)[0]
     except Exception: spot_now = lvl
-    _fade_ducking(bg_now, prev_bg, spot_now, _spot_vol_before,
+    _fade_ducking(bg_now, prev_bg, spot_now, _spot_vol_before, secs=secs,
                   do_bg=(not _bg_muted),
                   do_spot=(_spot_vol_before > spot_now))
 
@@ -2678,7 +2679,93 @@ def _tts_cache_cleanup():
             except Exception: pass
             del _tts_cache[k]
 
+DEFAULT_EDGE_VOICE  = "en-US-EmmaMultilingualNeural"
+DEFAULT_PIPER_MODEL = "nl_NL-pim-medium.onnx"
+EDGE_TTS_ATTEMPTS   = 4
+TTS_AUDIO_CACHE_DIR = os.path.join(APP_DIR, "tts_cache")
+TTS_AUDIO_CACHE_MAX = 300
+
+def _piper_model_path(name=""):
+    name = name or settings.get("tts_piper_default_model") or DEFAULT_PIPER_MODEL
+    path = name if os.path.isabs(name) else os.path.join(PIPER_DIR, name)
+    if not os.path.exists(path):
+        models = list_piper_models()
+        path = models[0]["path"] if models else ""
+    return path
+
+def _to_wav48(src, dst):
+    subprocess.run(
+        ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-nostdin",
+         "-i", src, "-ar", "48000", "-ac", "1", "-sample_fmt", "s16", dst],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
+    return os.path.exists(dst) and os.path.getsize(dst) > 0
+
+def _tts_cache_path(engine, voice, wpm, text):
+    key = hashlib.sha1(f"{engine}|{voice}|{wpm}|{text}".encode("utf-8")).hexdigest()
+    return os.path.join(TTS_AUDIO_CACHE_DIR, key + ".wav")
+
+def _tts_cache_store(src, dst):
+    try:
+        os.makedirs(TTS_AUDIO_CACHE_DIR, exist_ok=True)
+        shutil.copyfile(src, dst + ".tmp")
+        os.replace(dst + ".tmp", dst)
+        files = sorted(glob.glob(os.path.join(TTS_AUDIO_CACHE_DIR, "*.wav")),
+                       key=os.path.getmtime)
+        for old in files[:-TTS_AUDIO_CACHE_MAX]:
+            os.remove(old)
+    except Exception:
+        pass
+
+def _tts_edge(text, voice, wpm, tmpwav):
+    """Edge-TTS met herhaalpogingen: Microsoft geeft af en toe NoAudioReceived/403."""
+    fd, tmpmp3 = tempfile.mkstemp(suffix=".mp3", dir=APP_DIR)
+    os.close(fd)
+    err = ""
+    try:
+        for attempt in range(EDGE_TTS_ATTEMPTS):
+            if attempt:
+                time.sleep(0.6 * attempt)
+            try:
+                r = subprocess.run(
+                    [EDGE_TTS_BIN, "--voice", voice, "--rate", _wpm_to_edge_rate(wpm),
+                     "--text", text, "--write-media", tmpmp3],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=20)
+                if r.returncode == 0 and os.path.getsize(tmpmp3) > 0 and _to_wav48(tmpmp3, tmpwav):
+                    return True
+                err = (r.stderr or b"").decode("utf-8", "replace").strip().splitlines()[-1:] or ["exit %d" % r.returncode]
+                err = err[0]
+            except Exception as e:
+                err = str(e)
+        log_action(f"TTS Edge mislukt na {EDGE_TTS_ATTEMPTS} pogingen ({voice}): {err[:160]}", source="tts")
+        return False
+    finally:
+        try: os.remove(tmpmp3)
+        except Exception: pass
+
+def _tts_piper(text, model, wpm, tmpwav):
+    if not model:
+        return False
+    fd, rawwav = tempfile.mkstemp(suffix=".wav", dir=APP_DIR)
+    os.close(fd)
+    try:
+        scale = max(0.5, min(2.0, 165 / max(60, int(wpm or 165))))
+        r = subprocess.run(
+            [PIPER_BIN, "-m", model, "-f", rawwav, "--length-scale", f"{scale:.2f}"],
+            input=text.encode("utf-8"),
+            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=60)
+        if r.returncode == 0 and _to_wav48(rawwav, tmpwav):
+            return True
+        log_action(f"TTS Piper mislukt ({os.path.basename(model)}): "
+                   f"{(r.stderr or b'').decode('utf-8','replace').strip()[-160:]}", source="tts")
+    except Exception as e:
+        log_action(f"TTS Piper fout: {e}", source="tts")
+    finally:
+        try: os.remove(rawwav)
+        except Exception: pass
+    return False
+
 def _tts_generate_to_wav(text, voice, wpm):
+    """Emma (Edge) als standaard; Piper (Pim, offline) als fallback. Geen eSpeak."""
     text = (text or "").strip()
     if not text:
         return None
@@ -2686,45 +2773,34 @@ def _tts_generate_to_wav(text, voice, wpm):
     fd, tmpwav = tempfile.mkstemp(suffix=".wav", dir=APP_DIR)
     os.close(fd)
 
-    engine  = (settings.get("tts_engine") or "edge").lower()
+    engine = (settings.get("tts_engine") or "edge").lower()
+    if voice and voice.endswith(".onnx"):
+        engine = "piper"
+    if engine == "piper":
+        piper_model = _piper_model_path(voice if (voice or "").endswith(".onnx") else "")
+        edge_voice  = settings.get("tts_edge_voice") or DEFAULT_EDGE_VOICE
+    else:
+        piper_model = _piper_model_path()
+        edge_voice  = voice or settings.get("tts_edge_voice") or DEFAULT_EDGE_VOICE
+
     success = False
-
-    if engine == "edge":
-        if not voice:
-            voice = settings.get("tts_edge_voice") or "nl-NL-MaartenNeural"
-        tmpmp3 = None
-        try:
-            fd2, tmpmp3 = tempfile.mkstemp(suffix=".mp3", dir=APP_DIR)
-            os.close(fd2)
-            r = subprocess.run(
-                [EDGE_TTS_BIN, "--voice", voice, "--rate", _wpm_to_edge_rate(wpm),
-                 "--text", text, "--write-media", tmpmp3],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
-            if r.returncode == 0:
-                subprocess.run(
-                    ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-nostdin",
-                     "-i", tmpmp3,
-                     "-ar", "48000", "-ac", "1", "-sample_fmt", "s16", tmpwav],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
-                success = os.path.exists(tmpwav) and os.path.getsize(tmpwav) > 0
-        except Exception as e:
-            log_action(f"TTS edge generate fout: {e}", source="tts")
-        finally:
-            if tmpmp3:
-                try: os.remove(tmpmp3)
-                except Exception: pass
-
-    if not success:
-        try:
-            ev = "nl"
-            if voice and not voice.endswith(".onnx") and "Neural" not in voice:
-                ev = voice
-            subprocess.run(
-                ["espeak-ng", "-v", ev, "-s", str(wpm), "-w", tmpwav, text],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
-            success = os.path.exists(tmpwav) and os.path.getsize(tmpwav) > 0
-        except Exception:
-            pass
+    if engine == "piper":
+        success = _tts_piper(text, piper_model, wpm, tmpwav)
+    else:
+        cached = _tts_cache_path("edge", edge_voice, wpm, text)
+        if os.path.exists(cached):
+            # Exact deze tekst al eens via Edge gemaakt: direct hergebruiken
+            # (scheelt 2-6 s wachten en werkt ook als Edge onbereikbaar is)
+            shutil.copyfile(cached, tmpwav)
+            os.utime(cached)
+            success = True
+        elif _tts_edge(text, edge_voice, wpm, tmpwav):
+            success = True
+            _tts_cache_store(tmpwav, cached)
+        else:
+            success = _tts_piper(text, piper_model, wpm, tmpwav)
+            if success:
+                log_action(f"TTS fallback naar Piper ({os.path.basename(piper_model)})", source="tts")
 
     if not success:
         try: os.remove(tmpwav)
@@ -2749,65 +2825,81 @@ def tts_speak_async(text, voice="", wpm=165, gain_pct=DEFAULT_TTS_GAIN,
         log_action(f"TTS afgespeeld: \"{text[:80]}\"", source="tts",
                    user=log_user, ip=log_ip)
 
-    wav_result = [None]
+    # Eerst de audio klaarzetten, pas daarna de muziek wegdraaien: genereren
+    # (Edge via internet, evt. herhaalpogingen) mag nooit stilte opleveren.
+    wav_path = _tts_generate_to_wav(text, voice, wpm)
+    if not wav_path:
+        return
+    if save_token:
+        with _tts_cache_lock:
+            _tts_cache[save_token] = {
+                "path": wav_path,
+                "text": text,
+                "ts":   time.time(),
+            }
 
-    def _generate():
-        wav_result[0] = _tts_generate_to_wav(text, voice, wpm)
+    parts = []
+    if use_preroll and os.path.exists(INTRO_WAV): parts.append(INTRO_WAV)
+    parts.append(wav_path)
+    if use_outro and os.path.exists(OUTRO_WAV): parts.append(OUTRO_WAV)
+    play_path = _tts_build_broadcast(parts) or wav_path
 
-    wav_path = None
     with duck_lock:
-        prev_bg = get_bg_volume_pct()
+        if _stop_requested:
+            _stop_requested = False
+        else:
+            prev_bg = get_bg_volume_pct()
+            set_pst_gain(max(0, min(200, int(gain_pct))))
 
-        t_gen = threading.Thread(target=_generate, daemon=True)
-        t_gen.start()
+            # Geen fade bij TTS: muziek direct weg, omroep direct erachteraan,
+            # en na de laatste klank meteen de muziek terug.
+            if PI_ENABLED:
+                threading.Thread(target=pi_duck, daemon=True).start()
+            _duck_local(prev_bg, secs=0)
+            if not _stop_requested:
+                _play_file_to_pst(play_path)
 
-        t_duck = threading.Thread(target=pi_duck, daemon=True)
-        if PI_ENABLED:
-            t_duck.start()
-        _duck_local(prev_bg)
-        if PI_ENABLED:
-            t_duck.join()
-
-        t_gen.join()
-        wav_path = wav_result[0]
-
-        if not wav_path:
             t_unduck = threading.Thread(target=pi_unduck, daemon=True)
             if PI_ENABLED:
                 t_unduck.start()
-            _unduck_local(prev_bg)
+            _unduck_local(prev_bg, secs=0)
             if PI_ENABLED:
                 t_unduck.join()
-            return
 
-        if save_token:
-            with _tts_cache_lock:
-                _tts_cache[save_token] = {
-                    "path": wav_path,
-                    "text": text,
-                    "ts":   time.time(),
-                }
+            _stop_requested = False
 
-        set_pst_gain(max(0, min(200, int(gain_pct))))
-        if use_preroll and not _stop_requested:
-            _play_preroll()
-        if not _stop_requested:
-            _play_file_to_pst(wav_path)
-        if use_outro and not _stop_requested:
-            _play_outro()
-
-        t_unduck = threading.Thread(target=pi_unduck, daemon=True)
-        if PI_ENABLED:
-            t_unduck.start()
-        _unduck_local(prev_bg)
-        if PI_ENABLED:
-            t_unduck.join()
-
-        _stop_requested = False
-
+    if play_path != wav_path:
+        try: os.remove(play_path)
+        except Exception: pass
     if not save_token and wav_path:
         try: os.remove(wav_path)
         except Exception: pass
+
+
+def _tts_build_broadcast(parts):
+    """Intro + omroep + outro tot één bestand, zonder stilte aan begin/eind:
+    één afspeelproces = geen gaten tussen de delen en geen dode tijd."""
+    fd, out = tempfile.mkstemp(suffix=".wav", dir=APP_DIR)
+    os.close(fd)
+    cmd = ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-nostdin"]
+    for p in parts:
+        cmd += ["-i", p]
+    chain = "".join(f"[{i}:a]aresample=48000,aformat=channel_layouts=mono[a{i}];"
+                    for i in range(len(parts)))
+    chain += "".join(f"[a{i}]" for i in range(len(parts)))
+    trim = "silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.05"
+    chain += (f"concat=n={len(parts)}:v=0:a=1,{trim},areverse,{trim},areverse[out]")
+    cmd += ["-filter_complex", chain, "-map", "[out]",
+            "-ar", "48000", "-ac", "1", "-sample_fmt", "s16", out]
+    try:
+        subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=30)
+        if os.path.exists(out) and os.path.getsize(out) > 1000:
+            return out
+    except Exception:
+        pass
+    try: os.remove(out)
+    except Exception: pass
+    return None
 
 
 def tts_preview_async(text, voice="", wpm=165, save_token: str = ""):
@@ -3812,6 +3904,7 @@ def presets_page():
 
 # ─── TTS ───
 ALL_EDGE_VOICES = [
+    {"value": "en-US-EmmaMultilingualNeural", "label": "Emma (vrouw, meertalig)"},
     {"value": "nl-NL-MaartenNeural", "label": "Maarten (man, NL)"},
     {"value": "nl-NL-ColetteNeural", "label": "Colette (vrouw, NL)"},
     {"value": "nl-BE-ArnaudNeural",  "label": "Arnaud (man, BE)"},
@@ -4453,6 +4546,8 @@ def beheer_page():
         BEHEER_BODY,
         settings=type("S", (), {**settings, "pages": Pages()})(),
         brand_themes=brand_themes,
+        piper_models=list_piper_models(),
+        piper_current=os.path.basename(_piper_model_path()),
         active_theme=(settings.get("brand_theme") or "plus"),
         day_checks=Markup(_day_checks_html("days")),
         day_checks2=Markup(_day_checks_html("days")),
@@ -4501,8 +4596,9 @@ def save_settings():
         "presets_lock_seconds": pls,
         "tts_lock_enabled":     request.form.get("tts_lock_enabled") == "1",
         "tts_lock_seconds":     tls,
-        "tts_engine":           (request.form.get("tts_engine") or "edge").strip().lower(),
-        "tts_edge_voice":       (request.form.get("tts_edge_voice") or "nl-NL-MaartenNeural").strip(),
+        "tts_engine":           ("piper" if (request.form.get("tts_engine") or "").strip().lower() == "piper" else "edge"),
+        "tts_edge_voice":       (request.form.get("tts_edge_voice") or DEFAULT_EDGE_VOICE).strip(),
+        "tts_piper_default_model": os.path.basename((request.form.get("tts_piper_default_model") or DEFAULT_PIPER_MODEL).strip()),
         "tts_preroll_enabled":  request.form.get("tts_preroll_enabled") == "1",
         "tts_outro_enabled":    request.form.get("tts_outro_enabled") == "1",
         "tts_gain":             tts_gain,
@@ -6652,7 +6748,7 @@ def ha_tts():
     if _hit:
         log_action(f"HA TTS geblokkeerd (woord '{_hit}')", source="ha")
         return jsonify(ok=False, blocked=True, word=_hit, error=f"Geblokkeerd woord: '{_hit}'"), 400
-    voice       = (data.get("voice") or settings.get("tts_edge_voice") or "nl-NL-MaartenNeural").strip()
+    voice       = (data.get("voice") or settings.get("tts_edge_voice") or DEFAULT_EDGE_VOICE).strip()
     try:    rate = int(data.get("rate") or 165)
     except: rate = 165
     use_preroll = bool(data.get("preroll", True))
@@ -7214,7 +7310,7 @@ def _sip_test_announce():
         try:
             tmpwav = _tts_generate_to_wav(
                 "Dit is een test van de live omroep via de telefoon.",
-                settings.get("tts_edge_voice") or "nl-NL-MaartenNeural", 165)
+                settings.get("tts_edge_voice") or DEFAULT_EDGE_VOICE, 165)
         except Exception:
             tmpwav = None
         if tmpwav and os.path.exists(tmpwav):

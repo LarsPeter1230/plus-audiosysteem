@@ -2402,7 +2402,9 @@ EDGE_TTS_BIN = "/usr/local/bin/edge-tts"
 PIPER_BIN    = "/usr/local/bin/piper-tts"
 # Eigen edge-tts-wrapper die de spraaktaal forceert. Emma is een meertalige
 # en-US-stem: zonder forcering klinken NL-omroepen deels Engels. Standaard NL.
-EDGE_TTS_LANG_SCRIPT = os.path.join(APP_DIR, "edge_tts_lang.py")
+# LET OP: het script staat in de CODE-map (naast app.py), niet in APP_DIR
+# (dat is de data-map ~/omroepweb).
+EDGE_TTS_LANG_SCRIPT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "edge_tts_lang.py")
 DEFAULT_TTS_LANG     = "nl-NL"
 
 def _edge_tts_python():

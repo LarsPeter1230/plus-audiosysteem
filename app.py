@@ -2799,8 +2799,12 @@ def _tts_piper(text, model, wpm, tmpwav):
         except Exception: pass
     return False
 
-def _tts_generate_to_wav(text, voice, wpm, lang=DEFAULT_TTS_LANG):
+def _tts_generate_to_wav(text, voice, wpm, lang=DEFAULT_TTS_LANG, info=None):
     """Emma (Edge) als standaard; Piper (Pim, offline) als fallback. Geen eSpeak.
+
+    ``info`` (optioneel dict) wordt gevuld met hoe de audio tot stand kwam:
+    ``source`` = "cache" | "edge" | "piper", en ``voice`` = de gebruikte stem,
+    zodat de aanroeper kan tonen of de reservestem (Pim) is ingesprongen.
 
     ``lang`` forceert de spraaktaal van de meertalige Emma-stem (standaard NL)."""
     text = (text or "").strip()
@@ -2821,8 +2825,11 @@ def _tts_generate_to_wav(text, voice, wpm, lang=DEFAULT_TTS_LANG):
         edge_voice  = voice or settings.get("tts_edge_voice") or DEFAULT_EDGE_VOICE
 
     success = False
+    src = ""
+    used_voice = edge_voice
     if engine == "piper":
         success = _tts_piper(text, piper_model, wpm, tmpwav)
+        src = "piper"; used_voice = os.path.basename(piper_model)
     else:
         cached = _tts_cache_path("edge", f"{edge_voice}@{lang or ''}", wpm, text)
         if os.path.exists(cached):
@@ -2830,14 +2837,19 @@ def _tts_generate_to_wav(text, voice, wpm, lang=DEFAULT_TTS_LANG):
             # (scheelt 2-6 s wachten en werkt ook als Edge onbereikbaar is)
             shutil.copyfile(cached, tmpwav)
             os.utime(cached)
-            success = True
+            success = True; src = "cache"
         elif _tts_edge(text, edge_voice, wpm, tmpwav, lang):
-            success = True
+            success = True; src = "edge"
             _tts_cache_store(tmpwav, cached)
         else:
             success = _tts_piper(text, piper_model, wpm, tmpwav)
             if success:
+                src = "piper"; used_voice = os.path.basename(piper_model)
                 log_action(f"TTS fallback naar Piper ({os.path.basename(piper_model)})", source="tts")
+
+    if info is not None:
+        info["source"] = src
+        info["voice"]  = used_voice
 
     if not success:
         try: os.remove(tmpwav)
@@ -2848,10 +2860,18 @@ def _tts_generate_to_wav(text, voice, wpm, lang=DEFAULT_TTS_LANG):
 
 
 # Live omroepstatus voor de melding op de presetpagina
-_tts_now = {"state": "idle", "text": "", "dur": 0.0, "t0": 0.0}
+_tts_now = {"state": "idle", "text": "", "dur": 0.0, "t0": 0.0,
+            "source": "", "fallback": False}
 
-def _tts_set_now(state, text="", dur=0.0):
-    _tts_now.update(state=state, text=text, dur=round(dur, 2), t0=time.time())
+def _tts_set_now(state, text="", dur=0.0, source=None, fallback=None):
+    # t0 alleen resetten bij een echte faseovergang, niet als we tijdens
+    # 'generating' alleen de bron bijwerken (anders springt de voortgang terug).
+    patch = {"state": state, "text": text, "dur": round(dur, 2)}
+    if state != _tts_now.get("state"):
+        patch["t0"] = time.time()
+    if source is not None:   patch["source"]   = source
+    if fallback is not None:  patch["fallback"] = fallback
+    _tts_now.update(patch)
 
 def _wav_duration(path):
     try:
@@ -2877,11 +2897,14 @@ def tts_speak_async(text, voice="", wpm=165, gain_pct=DEFAULT_TTS_GAIN,
 
     # Eerst de audio klaarzetten, pas daarna de muziek wegdraaien: genereren
     # (Edge via internet, evt. herhaalpogingen) mag nooit stilte opleveren.
-    _tts_set_now("generating", text)
-    wav_path = _tts_generate_to_wav(text, voice, wpm, lang)
+    _tts_set_now("generating", text, source="", fallback=False)
+    gen_info = {}
+    wav_path = _tts_generate_to_wav(text, voice, wpm, lang, gen_info)
     if not wav_path:
         _tts_set_now("idle")
         return
+    _tts_source   = gen_info.get("source", "")
+    _tts_fallback = _tts_source == "piper"
     if save_token:
         with _tts_cache_lock:
             _tts_cache[save_token] = {
@@ -2910,7 +2933,8 @@ def tts_speak_async(text, voice="", wpm=165, gain_pct=DEFAULT_TTS_GAIN,
                 threading.Thread(target=pi_duck, daemon=True).start()
             _duck_local(prev_bg, secs=0)
             if not _stop_requested:
-                _tts_set_now("playing", text, _wav_duration(play_path))
+                _tts_set_now("playing", text, _wav_duration(play_path),
+                             source=_tts_source, fallback=_tts_fallback)
                 _play_file_to_pst(play_path)
             _tts_set_now("idle")
 

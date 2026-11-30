@@ -2498,7 +2498,7 @@ function npReset(){
   document.getElementById('npLabel').textContent='Nu aan het afspelen';
   document.getElementById('npProg').style.display='none';
   document.getElementById('npStop').innerHTML='<span class="mi">stop_circle</span> Stop preset';
-  document.getElementById('npHint').textContent='Verkeerde gekozen? Tik op stop.';
+  const h=document.getElementById('npHint'); h.textContent='Verkeerde gekozen? Tik op stop.'; h.style.color='';
 }
 function showNowPlaying(n){
   _ttsMode=false; npReset();
@@ -2713,21 +2713,45 @@ function vpSend(idx){
 }
 // Status in de bestaande melding: genereren → omroepen → weg
 function _fmt(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
-function npSetGenerating(text){
-  document.getElementById('npLabel').textContent='Bezig met genereren…';
-  document.getElementById('npIcon').innerHTML='<div class="np-spin" aria-hidden="true"></div>';
-  document.getElementById('npName').textContent='“'+text+'”';
-  document.getElementById('npProg').style.display='none';
-  document.getElementById('npStop').innerHTML='<span class="mi">cancel</span> Annuleren';
-  document.getElementById('npHint').textContent='Muziek speelt nog door';
+// Genereren heeft geen echte voortgang (de stem komt via internet), dus we
+// tonen een vloeiende schatting: snel omhoog, daarna afvlakkend naar ~96%,
+// en 100% zodra het omroepen begint. Een cache-hit springt er vrijwel direct
+// doorheen.
+function npPct(elapsed){ const e=Math.max(0,elapsed||0); return Math.min(96,Math.round(100*(1-Math.exp(-e/2.2)))); }
+function npSetGenerating(text, elapsed){
+  const lab=document.getElementById('npLabel');
+  if(lab.textContent!=='Bezig met genereren…'){
+    lab.textContent='Bezig met genereren…';
+    document.getElementById('npIcon').innerHTML='<div class="np-spin" aria-hidden="true"></div>';
+    document.getElementById('npName').textContent='“'+text+'”';
+    document.getElementById('npStop').innerHTML='<span class="mi">cancel</span> Annuleren';
+    const h=document.getElementById('npHint'); h.textContent='Muziek speelt nog door'; h.style.color='';
+    document.getElementById('npProg').style.display='';
+    document.getElementById('npT0').textContent='Stem maakt de omroep…';
+    document.getElementById('npBar').style.transition='width .3s linear';
+  }
+  const pct=npPct(elapsed);
+  document.getElementById('npBar').style.width=pct+'%';
+  document.getElementById('npT1').textContent=pct+'%';
 }
 function npSetPlaying(d){
-  if(document.getElementById('npLabel').textContent!=='Aan het omroepen'){
+  const first=document.getElementById('npLabel').textContent!=='Aan het omroepen';
+  const bar=document.getElementById('npBar');
+  if(first){
     document.getElementById('npLabel').textContent='Aan het omroepen';
     document.getElementById('npIcon').innerHTML='<span class="material-symbols-outlined">campaign</span>';
     document.getElementById('npStop').innerHTML='<span class="mi">stop_circle</span> Stop omroep';
-    document.getElementById('npHint').textContent='Daarna komt de muziek direct terug';
     document.getElementById('npProg').style.display='';
+    bar.style.transition='none';   // niet terugvegen van ~96% naar 0%, maar snappen
+    requestAnimationFrame(function(){ bar.style.transition='width .3s linear'; });
+  }
+  const h=document.getElementById('npHint');
+  if(d.fallback){
+    // Internetstem (Fenna/Emma) was onbereikbaar → reservestem Pim sprong in
+    h.innerHTML='<span class="mi" style="vertical-align:-3px;font-size:18px">warning</span> Internetstem onbereikbaar — omgeroepen met reservestem (Pim)';
+    h.style.color='#b26a00';
+  } else if(first){
+    h.textContent='Daarna komt de muziek direct terug'; h.style.color='';
   }
   const dur=d.dur||0, el=Math.min(dur, d.elapsed||0);
   document.getElementById('npBar').style.width=(dur?Math.round(el/dur*100):0)+'%';
@@ -2746,7 +2770,7 @@ function showTtsStatus(n, text){
 }
 function npApplyTts(d){
   const t=(d&&d.tts)||{state:'idle'};
-  if(t.state==='generating'){ _ttsSeen=true; npSetGenerating(t.text||''); return; }
+  if(t.state==='generating'){ _ttsSeen=true; npSetGenerating(t.text||'', t.elapsed); return; }
   if(t.state==='playing'){ _ttsSeen=true; npSetPlaying(t); return; }
   if(_ttsSeen || Date.now()-_npShownAt>20000){ _ttsMode=false; hideNowPlaying(); }
 }

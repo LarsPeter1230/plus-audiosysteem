@@ -135,7 +135,7 @@ SETTINGS_DEFAULTS = {
     "tts_lock_enabled": False,
     "tts_lock_seconds": 30,
     "tts_engine": "edge",
-    "tts_edge_voice": "en-US-EmmaMultilingualNeural",
+    "tts_edge_voice": "nl-NL-FennaNeural",
     "tts_piper_default_model": "nl_NL-pim-medium.onnx",
     "tts_preroll_enabled": True,
     "tts_outro_enabled": False,
@@ -2702,7 +2702,12 @@ def _tts_cache_cleanup():
             except Exception: pass
             del _tts_cache[k]
 
-DEFAULT_EDGE_VOICE  = "en-US-EmmaMultilingualNeural"
+# Standaard omroepstem: Fenna is een NATIVE Nederlandse stem (geen accent, geen
+# Engels-lek). Emma (en-US, meertalig) klonk deels Engels; op verzoek vervangen.
+DEFAULT_EDGE_VOICE  = "nl-NL-FennaNeural"
+# Stem voor expliciet Engelse omroepen (bv. Engelse sluitingsmelding): Emma
+# spreekt Engels nativ; een NL-stem zou Engels met accent lezen.
+DEFAULT_EDGE_VOICE_EN = "en-US-EmmaMultilingualNeural"
 DEFAULT_PIPER_MODEL = "nl_NL-pim-medium.onnx"
 EDGE_TTS_ATTEMPTS   = 4
 TTS_AUDIO_CACHE_DIR = os.path.join(APP_DIR, "tts_cache")
@@ -3959,9 +3964,10 @@ def presets_page():
 
 # ─── TTS ───
 ALL_EDGE_VOICES = [
-    {"value": "en-US-EmmaMultilingualNeural", "label": "Emma (vrouw, meertalig)"},
-    {"value": "nl-NL-MaartenNeural", "label": "Maarten (man, NL)"},
+    {"value": "nl-NL-FennaNeural", "label": "Fenna (vrouw, NL) — standaard"},
     {"value": "nl-NL-ColetteNeural", "label": "Colette (vrouw, NL)"},
+    {"value": "nl-NL-MaartenNeural", "label": "Maarten (man, NL)"},
+    {"value": "en-US-EmmaMultilingualNeural", "label": "Emma (vrouw, meertalig — kan Engels doorklinken)"},
 ]
 
 def _tts_voice_options_html():
@@ -6198,7 +6204,9 @@ def _pregen_variant_audio():
             t = (o.get("text") or "").strip()
             if not t or "{" in t:
                 continue
-            w = _tts_generate_to_wav(t, "", 165, o.get("lang") or DEFAULT_TTS_LANG)
+            _lng = o.get("lang") or DEFAULT_TTS_LANG
+            _vc  = DEFAULT_EDGE_VOICE_EN if str(_lng).lower().startswith("en") else ""
+            w = _tts_generate_to_wav(t, _vc, 165, _lng)
             if w:
                 try: os.remove(w)
                 except Exception: pass
@@ -6264,7 +6272,9 @@ def api_preset_variants_save(preset_id):
         for o in opts:
             t = o.get("text") or ""
             if t and "{" not in t:
-                w = _tts_generate_to_wav(t, "", 165, o.get("lang") or DEFAULT_TTS_LANG)
+                _lng = o.get("lang") or DEFAULT_TTS_LANG
+                _vc  = DEFAULT_EDGE_VOICE_EN if str(_lng).lower().startswith("en") else ""
+                w = _tts_generate_to_wav(t, _vc, 165, _lng)
                 if w:
                     try: os.remove(w)
                     except Exception: pass
@@ -6296,11 +6306,14 @@ def api_preset_variant(preset_id):
     if _hit:
         log_action(f"Preset-variant geblokkeerd (woord '{_hit}')", source="tts", user=_u, ip=_ip)
         return jsonify(ok=False, blocked=True, error=f"Geblokkeerd woord: '{_hit}'"), 400
-    # Emma-varianten altijd met preroll + outro, net als een echte personeelsoproep
+    # Varianten altijd met preroll + outro, net als een echte personeelsoproep.
+    # Nederlands = standaardstem (Fenna, native); een EXPLICIET Engelse keuze
+    # gebruikt Emma, want een NL-stem leest Engels met accent.
     opt_lang = opt.get("lang") or DEFAULT_TTS_LANG
+    opt_voice = DEFAULT_EDGE_VOICE_EN if str(opt_lang).lower().startswith("en") else ""
     threading.Thread(
         target=tts_speak_async,
-        args=(text, "", 165, max(0, min(200, int(settings.get("tts_gain") or DEFAULT_TTS_GAIN))),
+        args=(text, opt_voice, 165, max(0, min(200, int(settings.get("tts_gain") or DEFAULT_TTS_GAIN))),
               True, True, ""),
         kwargs={"log_user": _u, "log_ip": _ip, "lang": opt_lang}, daemon=True).start()
     return jsonify(ok=True, kind="tts", text=text)
@@ -6349,7 +6362,11 @@ def api_tts_preview():
                        error=f"Geblokkeerd woord: '{_hit}'"), 400
     if voice.endswith(".onnx") and not os.path.isabs(voice):
         voice = os.path.join(PIPER_DIR, voice)
-    lang = "en-US" if str(data.get("lang") or "").lower().startswith("en") else DEFAULT_TTS_LANG
+    is_en = str(data.get("lang") or "").lower().startswith("en")
+    lang  = "en-US" if is_en else DEFAULT_TTS_LANG
+    # Engelse keuze zonder expliciete stem → Emma (NL-stem leest Engels met accent)
+    if is_en and not voice:
+        voice = DEFAULT_EDGE_VOICE_EN
     token = secrets.token_urlsafe(16)
     _tts_cache_cleanup()
     threading.Thread(

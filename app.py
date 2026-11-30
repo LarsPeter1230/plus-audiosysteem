@@ -2400,6 +2400,27 @@ def _gain_to_alsa(gain_pct: int) -> int:
 
 EDGE_TTS_BIN = "/usr/local/bin/edge-tts"
 PIPER_BIN    = "/usr/local/bin/piper-tts"
+# Eigen edge-tts-wrapper die de spraaktaal forceert. Emma is een meertalige
+# en-US-stem: zonder forcering klinken NL-omroepen deels Engels. Standaard NL.
+EDGE_TTS_LANG_SCRIPT = os.path.join(APP_DIR, "edge_tts_lang.py")
+DEFAULT_TTS_LANG     = "nl-NL"
+
+def _edge_tts_python():
+    """Interpreter die de edge_tts-module kan importeren. De app-venv heeft 'm
+    niet (include-system-site-packages=false); de edge-tts-CLI draait op de
+    systeem-python uit zijn eigen shebang. Die leiden we hier af."""
+    try:
+        with open(EDGE_TTS_BIN, "r", encoding="utf-8", errors="replace") as f:
+            first = f.readline().strip()
+        if first.startswith("#!"):
+            py = first[2:].strip().split()[0]
+            if os.path.exists(py):
+                return py
+    except Exception:
+        pass
+    return "/usr/bin/python3"
+
+EDGE_TTS_PY = _edge_tts_python()
 
 def _amixer_run(args):
     try:
@@ -2716,20 +2737,27 @@ def _tts_cache_store(src, dst):
     except Exception:
         pass
 
-def _tts_edge(text, voice, wpm, tmpwav):
-    """Edge-TTS met herhaalpogingen: Microsoft geeft af en toe NoAudioReceived/403."""
+def _tts_edge(text, voice, wpm, tmpwav, lang=DEFAULT_TTS_LANG):
+    """Edge-TTS met herhaalpogingen: Microsoft geeft af en toe NoAudioReceived/403.
+
+    Via onze wrapper (edge_tts_lang.py) forceren we de spraaktaal ``lang``
+    zodat de meertalige Emma-stem een Nederlandse omroep volledig in het
+    Nederlands uitspreekt (en niet deels in het Engels)."""
     fd, tmpmp3 = tempfile.mkstemp(suffix=".mp3", dir=APP_DIR)
     os.close(fd)
     err = ""
+    cmd = [EDGE_TTS_PY, "-I", EDGE_TTS_LANG_SCRIPT,
+           "--voice", voice, "--rate", _wpm_to_edge_rate(wpm),
+           "--text", text, "--write-media", tmpmp3]
+    if lang:
+        cmd += ["--lang", lang]
     try:
         for attempt in range(EDGE_TTS_ATTEMPTS):
             if attempt:
                 time.sleep(0.6 * attempt)
             try:
                 r = subprocess.run(
-                    [EDGE_TTS_BIN, "--voice", voice, "--rate", _wpm_to_edge_rate(wpm),
-                     "--text", text, "--write-media", tmpmp3],
-                    stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=20)
+                    cmd, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=20)
                 if r.returncode == 0 and os.path.getsize(tmpmp3) > 0 and _to_wav48(tmpmp3, tmpwav):
                     return True
                 err = (r.stderr or b"").decode("utf-8", "replace").strip().splitlines()[-1:] or ["exit %d" % r.returncode]
@@ -2764,8 +2792,10 @@ def _tts_piper(text, model, wpm, tmpwav):
         except Exception: pass
     return False
 
-def _tts_generate_to_wav(text, voice, wpm):
-    """Emma (Edge) als standaard; Piper (Pim, offline) als fallback. Geen eSpeak."""
+def _tts_generate_to_wav(text, voice, wpm, lang=DEFAULT_TTS_LANG):
+    """Emma (Edge) als standaard; Piper (Pim, offline) als fallback. Geen eSpeak.
+
+    ``lang`` forceert de spraaktaal van de meertalige Emma-stem (standaard NL)."""
     text = (text or "").strip()
     if not text:
         return None
@@ -2787,14 +2817,14 @@ def _tts_generate_to_wav(text, voice, wpm):
     if engine == "piper":
         success = _tts_piper(text, piper_model, wpm, tmpwav)
     else:
-        cached = _tts_cache_path("edge", edge_voice, wpm, text)
+        cached = _tts_cache_path("edge", f"{edge_voice}@{lang or ''}", wpm, text)
         if os.path.exists(cached):
             # Exact deze tekst al eens via Edge gemaakt: direct hergebruiken
             # (scheelt 2-6 s wachten en werkt ook als Edge onbereikbaar is)
             shutil.copyfile(cached, tmpwav)
             os.utime(cached)
             success = True
-        elif _tts_edge(text, edge_voice, wpm, tmpwav):
+        elif _tts_edge(text, edge_voice, wpm, tmpwav, lang):
             success = True
             _tts_cache_store(tmpwav, cached)
         else:
@@ -2825,7 +2855,7 @@ def _wav_duration(path):
 
 def tts_speak_async(text, voice="", wpm=165, gain_pct=DEFAULT_TTS_GAIN,
                     use_preroll=False, use_outro=False, save_token: str = "",
-                    log_user: str = "", log_ip: str = ""):
+                    log_user: str = "", log_ip: str = "", lang=DEFAULT_TTS_LANG):
     global _stop_requested
     _stop_requested = False
     text = (text or "").strip()
@@ -2841,7 +2871,7 @@ def tts_speak_async(text, voice="", wpm=165, gain_pct=DEFAULT_TTS_GAIN,
     # Eerst de audio klaarzetten, pas daarna de muziek wegdraaien: genereren
     # (Edge via internet, evt. herhaalpogingen) mag nooit stilte opleveren.
     _tts_set_now("generating", text)
-    wav_path = _tts_generate_to_wav(text, voice, wpm)
+    wav_path = _tts_generate_to_wav(text, voice, wpm, lang)
     if not wav_path:
         _tts_set_now("idle")
         return
@@ -2920,12 +2950,12 @@ def _tts_build_broadcast(parts):
     return None
 
 
-def tts_preview_async(text, voice="", wpm=165, save_token: str = ""):
+def tts_preview_async(text, voice="", wpm=165, save_token: str = "", lang=DEFAULT_TTS_LANG):
     text = (text or "").strip()
     if not text or not save_token:
         return
 
-    wav_path = _tts_generate_to_wav(text, voice, wpm)
+    wav_path = _tts_generate_to_wav(text, voice, wpm, lang)
     if wav_path:
         with _tts_cache_lock:
             _tts_cache[save_token] = {
@@ -6138,7 +6168,7 @@ def api_play_preset(preset_id):
 # Per winkel aanpasbaar in ~/omroepweb/preset_variants.json (vaste namen horen daar, niet in de code)
 PRESET_VARIANTS_JSON = os.path.join(APP_DIR, "preset_variants.json")
 PRESET_VARIANTS_DEFAULT = {
-    "1":  [{"label": "Engelse versie", "text": "Dear customers, in a few moments our store will be closing. We kindly ask you to make your way to the checkout. We wish you a pleasant evening and hope to see you again soon."}],
+    "1":  [{"label": "Engelse versie", "lang": "en-US", "text": "Dear customers, in a few moments our store will be closing. We kindly ask you to make your way to the checkout. We wish you a pleasant evening and hope to see you again soon."}],
     "2":  [{"label": "Met naam", "text": "Attentie {naam}, slijterij.", "names": 1}],
     "3":  [{"label": "Met naam", "text": "Attentie {naam}, voor assistentie bij de emballage-automaat alstublieft.", "names": 1}],
     "4":  [{"label": "Met namen", "text": "Attentie {naam} en {naam2}, winkelwagens aanvullen alstublieft.", "names": 2}],
@@ -6166,7 +6196,7 @@ def _pregen_variant_audio():
             t = (o.get("text") or "").strip()
             if not t or "{" in t:
                 continue
-            w = _tts_generate_to_wav(t, "", 165)
+            w = _tts_generate_to_wav(t, "", 165, o.get("lang") or DEFAULT_TTS_LANG)
             if w:
                 try: os.remove(w)
                 except Exception: pass
@@ -6203,6 +6233,10 @@ def _clean_variant(o):
         return None, f"Geblokkeerd woord '{_hit}' in '{label}'"
     out = {"label": label, "text": text}
     if names: out["names"] = names
+    # Taal van de Emma-stem: standaard NL (geforceerd). Alleen 'en' expliciet
+    # opslaan — zo blijft bestaande JSON (zonder 'lang') gewoon Nederlands.
+    if str(o.get("lang") or "").lower().startswith("en"):
+        out["lang"] = "en-US"
     return out, None
 
 @app.route("/api/preset/<int:preset_id>/variants", methods=["POST"])
@@ -6228,7 +6262,7 @@ def api_preset_variants_save(preset_id):
         for o in opts:
             t = o.get("text") or ""
             if t and "{" not in t:
-                w = _tts_generate_to_wav(t, "", 165)
+                w = _tts_generate_to_wav(t, "", 165, o.get("lang") or DEFAULT_TTS_LANG)
                 if w:
                     try: os.remove(w)
                     except Exception: pass
@@ -6261,11 +6295,12 @@ def api_preset_variant(preset_id):
         log_action(f"Preset-variant geblokkeerd (woord '{_hit}')", source="tts", user=_u, ip=_ip)
         return jsonify(ok=False, blocked=True, error=f"Geblokkeerd woord: '{_hit}'"), 400
     # Emma-varianten altijd met preroll + outro, net als een echte personeelsoproep
+    opt_lang = opt.get("lang") or DEFAULT_TTS_LANG
     threading.Thread(
         target=tts_speak_async,
         args=(text, "", 165, max(0, min(200, int(settings.get("tts_gain") or DEFAULT_TTS_GAIN))),
               True, True, ""),
-        kwargs={"log_user": _u, "log_ip": _ip}, daemon=True).start()
+        kwargs={"log_user": _u, "log_ip": _ip, "lang": opt_lang}, daemon=True).start()
     return jsonify(ok=True, kind="tts", text=text)
 
 @app.route("/api/tts/say", methods=["POST"])
@@ -6312,11 +6347,12 @@ def api_tts_preview():
                        error=f"Geblokkeerd woord: '{_hit}'"), 400
     if voice.endswith(".onnx") and not os.path.isabs(voice):
         voice = os.path.join(PIPER_DIR, voice)
+    lang = "en-US" if str(data.get("lang") or "").lower().startswith("en") else DEFAULT_TTS_LANG
     token = secrets.token_urlsafe(16)
     _tts_cache_cleanup()
     threading.Thread(
         target=tts_preview_async,
-        args=(text, voice, rate, token),
+        args=(text, voice, rate, token, lang),
         daemon=True,
     ).start()
     return jsonify(ok=True, token=token)

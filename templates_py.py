@@ -389,33 +389,46 @@ a,button{-webkit-tap-highlight-color:transparent}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
 /* Tablet staand (o.a. Zebra CC6000 10" aan de servicebalie, ±800×1280):
-   grotere tegels, tekst en aanraakknoppen, en de volle breedte/hoogte benutten */
+   iets grotere tegels/aanraakknoppen en de volle breedte/hoogte benutten —
+   maar compacter dan voorheen (op verzoek: alles een slag kleiner op de CC6000),
+   zodat er meer op het scherm past en het minder log oogt. */
 @media (min-width:700px) and (max-width:1100px) and (orientation:portrait){
-  body{font-size:16.5px}
-  .wrap{padding:16px}
+  body{font-size:15px}
+  .wrap{padding:12px}
   .card{width:100%}
-  .tabs a{min-height:48px;padding:12px 18px;font-size:15px}
-  .pill,.topright a,.topright button{min-height:44px;display:inline-flex;align-items:center;justify-content:center}
-  label:has(#ttsOutro) + div .btn{min-height:64px;font-size:18px;padding:0 30px}
-  h1{font-size:28px}
-  .card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-  .card-grid .card-item{padding:22px;display:flex;flex-direction:column;justify-content:space-between;min-height:250px}
-  .card-grid .card-item .material-symbols-outlined{font-size:84px!important}
-  .card-grid .card-item > div[style*="font-weight:700"]{font-size:19px;line-height:1.3}
-  .card-grid .card-item .btn{min-height:64px;font-size:18px}
-  .card-grid .preset-tile-icon{min-height:220px;justify-content:center}
-  .card-grid .preset-tile-icon > div[style*="font-size:12px"]{font-size:16px!important}
-  .btn,.btn-sm{min-height:52px}
-  .input,select{min-height:56px;font-size:17px}
-  #ttsText{min-height:240px;font-size:20px;line-height:1.45}
+  .tabs a{min-height:42px;padding:9px 14px;font-size:14px}
+  .pill,.topright a,.topright button{min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+  label:has(#ttsOutro) + div .btn{min-height:54px;font-size:16px;padding:0 22px}
+  h1{font-size:24px}
+  .card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .card-grid .card-item{padding:16px;display:flex;flex-direction:column;justify-content:space-between;min-height:200px}
+  .card-grid .card-item .material-symbols-outlined{font-size:64px!important}
+  .card-grid .card-item > div[style*="font-weight:700"]{font-size:17px;line-height:1.3}
+  .card-grid .card-item .btn{min-height:54px;font-size:16px}
+  .card-grid .preset-tile-icon{min-height:178px;justify-content:center}
+  .card-grid .preset-tile-icon > div[style*="font-size:12px"]{font-size:14px!important}
+  .btn,.btn-sm{min-height:46px}
+  .input,select{min-height:48px;font-size:15px}
+  #ttsText{min-height:190px;font-size:17px;line-height:1.45}
   .row .col[style*="max-width:680px"]{max-width:none!important}
-  #ttsPreroll,#ttsOutro{width:26px;height:26px;accent-color:var(--red)}
-  label:has(#ttsPreroll),label:has(#ttsOutro){font-size:17px!important;min-height:44px}
+  #ttsPreroll,#ttsOutro{width:22px;height:22px;accent-color:var(--red)}
+  label:has(#ttsPreroll),label:has(#ttsOutro){font-size:15px!important;min-height:40px}
   .vol-wrap{max-width:none!important}
   .vol-card,.pr-chan,.pr-now,.sp-player,.sp-explicit,[data-panel="spotify"] .sp-brandbar,[data-panel="spotify"] .vol-card{max-width:none!important}
-  .np-card{width:min(560px,94vw);padding:36px 30px}
-  .np-name{font-size:30px}
-  .np-stop{min-height:76px;font-size:22px}
+  .np-card{width:min(520px,94vw);padding:28px 24px}
+  .np-name{font-size:26px}
+  .np-stop{min-height:62px;font-size:19px}
+  /* Keuzepopup (varianten) op de CC6000 ook een slag compacter */
+  .vp-card.tablet{width:min(760px,100%)}
+  .vp-left,.vp-right{padding:22px}
+  .vp-title{font-size:20px}
+  .vp-opt{min-height:56px;font-size:16px;padding:10px 16px}
+  .vp-opt .l .mi{font-size:24px}
+  .vp-say{font-size:28px}
+  .vp-in{height:48px;font-size:16px}
+  .vp-go{height:48px}
+  .vp-big{min-height:70px;font-size:20px}
+  .vp-big .mi{font-size:30px}
 }
 </style>
 """
@@ -2869,6 +2882,10 @@ PRESET_EDIT_BODY = """
 .pv-seg button{border:none;background:#fff;padding:8px 12px;font:600 13px var(--font);color:var(--fg2);cursor:pointer;min-height:38px}
 .pv-seg button+button{border-left:1px solid var(--stroke)}
 .pv-seg button.on{background:var(--red);color:#fff}
+/* Taalkeuze (NL/Engels) van de Emma-stem: lichter en groen, los van de rode soort-keuze */
+.pv-lang{align-self:center}
+.pv-lang button{padding:7px 12px;font-size:12px;min-height:34px}
+.pv-lang button.on{background:var(--green-dark);color:#fff}
 .pv-tools{margin-left:auto;display:flex;gap:4px}
 .pv-ico{width:38px;height:38px;border-radius:10px;border:1px solid var(--stroke);background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--fg2)}
 .pv-ico .mi{margin:0;font-size:20px}
@@ -3002,8 +3019,8 @@ document.addEventListener('keydown',function(e){ if(e.key==='Escape') peClosePic
 const PV_OTHER = {{ other_presets_json|safe }};
 const PV_TYPES = [['fixed','Vaste zin'],['name1','Met naam'],['name2','Twee namen'],['preset','Opname']];
 let pvItems = ({{ variants_json|safe }}).map(function(o){
-  if(o.preset) return {kind:'preset', label:o.label||'', preset:o.preset, text:''};
-  return {kind:o.names===2?'name2':(o.names?'name1':'fixed'), label:o.label||'', text:pvToUi(o.text||''), preset:''};
+  if(o.preset) return {kind:'preset', label:o.label||'', preset:o.preset, text:'', lang:'nl'};
+  return {kind:o.names===2?'name2':(o.names?'name1':'fixed'), label:o.label||'', text:pvToUi(o.text||''), preset:'', lang:(String(o.lang||'').toLowerCase().indexOf('en')===0?'en':'nl')};
 });
 let pvDirty=false;
 function pvToUi(t){ return t.replace(/\\{naam2\\}/g,'[naam 2]').replace(/\\{naam\\}/g,'[naam]'); }
@@ -3070,6 +3087,13 @@ function pvRender(){
       const ins=function(tok){ const a=ta.selectionStart||ta.value.length, b=ta.selectionEnd||a; ta.value=ta.value.slice(0,a)+tok+ta.value.slice(b); it.text=ta.value; ta.focus(); ta.selectionStart=ta.selectionEnd=a+tok.length; pvTouch(); upd(); };
       if(it.kind!=='fixed'){ const c=pvEl('button','pv-chip','+ [naam]'); c.type='button'; c.onclick=function(){ ins('[naam]'); }; row.appendChild(c); }
       if(it.kind==='name2'){ const c=pvEl('button','pv-chip','+ [naam 2]'); c.type='button'; c.onclick=function(){ ins('[naam 2]'); }; row.appendChild(c); }
+      const lseg=pvEl('div','pv-seg pv-lang'); lseg.setAttribute('role','group'); lseg.setAttribute('aria-label','Taal van de stem (keuze '+(i+1)+')');
+      [['nl','Nederlands'],['en','Engels']].forEach(function(t){
+        const b=pvEl('button',it.lang===t[0]?'on':null,t[1]); b.type='button'; b.setAttribute('aria-pressed', it.lang===t[0]?'true':'false');
+        b.onclick=function(){ if(it.lang===t[0]) return; it.lang=t[0]; pvTouch(); pvRender(); };
+        lseg.appendChild(b);
+      });
+      row.appendChild(lseg);
       row.appendChild(say);
       const pl=pvEl('button','btn btn-sm btn-inline'); pl.type='button'; pl.style.width='auto'; pl.appendChild(pvMi('headphones')); pl.appendChild(document.createTextNode(' Beluisteren'));
       pl.onclick=function(){ pvListen(it, pl); };
@@ -3078,14 +3102,14 @@ function pvRender(){
     L.appendChild(box);
   });
 }
-function pvAdd(){ pvItems.push({kind:'fixed',label:'',text:'',preset:''}); pvTouch(); pvRender(); const n=document.getElementById('pvLabel'+(pvItems.length-1)); if(n) n.focus(); }
+function pvAdd(){ pvItems.push({kind:'fixed',label:'',text:'',preset:'',lang:'nl'}); pvTouch(); pvRender(); const n=document.getElementById('pvLabel'+(pvItems.length-1)); if(n) n.focus(); }
 let _pvAudio=null;
 function pvListen(it, btn){
   const text=pvExample(it).trim(); if(!text){ pvSetMsg('Vul eerst een tekst in','err'); return; }
   if(_pvAudio){ try{_pvAudio.pause();}catch(_){} }
   btn.disabled=true; const old=btn.innerHTML; btn.innerHTML='<span class="mi">hourglass_top</span> Bezig…';
   const done=function(){ btn.disabled=false; btn.innerHTML=old; };
-  fetch("{{ url_for('api_tts_preview') }}",{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text})})
+  fetch("{{ url_for('api_tts_preview') }}",{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text,lang:(it.lang==='en'?'en-US':'nl-NL')})})
    .then(r=>r.json()).then(function(j){
      if(!j.ok){ pvSetMsg(j.error||'Beluisteren mislukt','err'); done(); return; }
      let n=0; const poll=function(){
@@ -3098,7 +3122,7 @@ function pvListen(it, btn){
 }
 function pvSave(){
   const btn=document.getElementById('pvSave'); btn.disabled=true; pvSetMsg('Opslaan…','');
-  const options=pvItems.map(function(it){ return {kind:it.kind,label:it.label,text:pvToStore(it.text),preset:it.preset}; });
+  const options=pvItems.map(function(it){ return {kind:it.kind,label:it.label,text:pvToStore(it.text),preset:it.preset,lang:(it.lang==='en'?'en-US':'nl-NL')}; });
   fetch("{{ url_for('api_preset_variants_save', preset_id=pid) }}",{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({options:options})})
    .then(r=>r.json()).then(function(j){
      btn.disabled=false;

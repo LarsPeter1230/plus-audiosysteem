@@ -116,7 +116,7 @@ def _save_json(path, obj):
 # State laden
 # ──────────────────────────────────────────────
 SETTINGS_DEFAULTS = {
-    "version": "v7.18.0",
+    "version": "v7.21.0",
     "onboarded": False,           # eerste-keer-wizard doorlopen? (verse install = False)
     "demo_mode": False,           # demo: audio via dit apparaat (laptop), geen winkelhardware
     "eq_spot": [50, 50, 50, 50, 50, 50, 50, 50, 50, 50],   # 10-band Spotify-EQ (0-100, 50=vlak)
@@ -187,6 +187,7 @@ SETTINGS_DEFAULTS = {
     "sip_max_secs": 300,            # max. omroepduur (veiligheid tegen 'open microfoon')
     "sip_intro": True,              # intro (preroll) vóór de live omroep
     "sip_outro": True,              # outro ná de live omroep
+    "sip_low_latency": False,       # LAN lage-latency modus (strakke jitter-/audiobuffer) — alleen bij een lokale PBX (bv. FreePBX op het netwerk)
     "sip_gain": 100,                # volume van de beller over de speakers (%, via PST-softvol; 100 = normaal)
     "sip_allowed_exts": [],         # toegestane extensies (leeg = alle interne); buitenlijn (>3 cijfers) altijd geweigerd
 }
@@ -7135,6 +7136,13 @@ def _render_sip_config():
         f.write(acc)
     try: os.chmod(os.path.join(SIP_DIR, "accounts"), 0o600)   # wachtwoord → alleen radio
     except Exception: pass
+    # Buffers: standaard veilig (cloud-PBX/SBC, kan jitter geven). In LAN lage-
+    # latency modus (lokale PBX zoals FreePBX op het net) strakker → minder
+    # mond-tot-speaker-vertraging. Niet te laag i.v.m. de USB-audiobuffer (kraak).
+    if s.get("sip_low_latency"):
+        au_buf, jb_delay = "40-80", "2-5"        # ~40-60 ms minder dan standaard
+    else:
+        au_buf, jb_delay = "60-120", "4-8"       # veilig (geen onderloop/kraak)
     cfg = ("module_path      /usr/lib/baresip/modules\n"
            "sip_listen       0.0.0.0:%d\n"
            "module           account.so\n"
@@ -7149,9 +7157,9 @@ def _render_sip_config():
            "audio_source     alsa,null_src\n"    # eenrichting: stilte op elke codec-rate
            "audio_alert      alsa,null_sink\n"   # beltoon niet naar de speakers
            "auplay_srate     48000\n"            # matcht de dmix-rate (geen extra resample-stap)
-           "audio_buffer     60-120\n"           # veilige buffer (geen onderloop/kraak)
-           "jitter_buffer_delay  4-8\n"          # veilige jitterbuffer (LAN)
-           % (SIP_SIP_PORT, SIP_CTRL_HOST, SIP_CTRL_PORT))
+           "audio_buffer     %s\n"               # playback-buffer (lager = minder latency)
+           "jitter_buffer_delay  %s\n"           # jitterbuffer in pakketten (×20 ms)
+           % (SIP_SIP_PORT, SIP_CTRL_HOST, SIP_CTRL_PORT, au_buf, jb_delay))
     with open(os.path.join(SIP_DIR, "config"), "w") as f:
         f.write(cfg)
 
@@ -7652,6 +7660,7 @@ def admin_sip_save():
     settings["sip_allowed_exts"] = clean[:50]
     settings["sip_intro"] = bool(d.get("sip_intro", True))
     settings["sip_outro"] = bool(d.get("sip_outro", True))
+    settings["sip_low_latency"] = bool(d.get("sip_low_latency"))
     _save_json(SETTINGS_JSON, settings)
     log_action("Live omroep (SIP)-instellingen opgeslagen", source="admin")
     threading.Thread(target=_sip_restart, daemon=True).start()   # herstart/stop baresip

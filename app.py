@@ -116,7 +116,7 @@ def _save_json(path, obj):
 # State laden
 # ──────────────────────────────────────────────
 SETTINGS_DEFAULTS = {
-    "version": "v7.21.0",
+    "version": "v7.22.0",
     "onboarded": False,           # eerste-keer-wizard doorlopen? (verse install = False)
     "demo_mode": False,           # demo: audio via dit apparaat (laptop), geen winkelhardware
     "eq_spot": [50, 50, 50, 50, 50, 50, 50, 50, 50, 50],   # 10-band Spotify-EQ (0-100, 50=vlak)
@@ -5635,7 +5635,10 @@ def _render_asound(play_card, cap_card):
 pcm.hwout {{ type hw; card {pc}; device 0 }}
 ctl.hwout {{ type hw; card {pc} }}
 pcm.dmixed {{ type dmix; ipc_key 5678293; ipc_perm 0666;
-  slave {{ pcm "hwout"; rate 48000; channels 2; period_size 1024; buffer_size 8192 }} }}
+  slave {{ pcm "hwout"; rate 48000; channels 2; period_size 512; buffer_size 2048 }} }}
+# buffer_size 2048 @48k = ~43 ms playback-latency (was 8192 = ~170 ms). Verlaagd voor
+# lage live-omroep-latency; getest stabiel op de USB-codec (0 xruns/60s volle doorvoer).
+# Hoor je ooit gekraak op álle winkelaudio → verhoog naar period 1024/buffer 4096 (~85 ms).
 pcm.dac {{ type plug; slave.pcm "dmixed" }}
 ctl.dac {{ type hw; card {pc} }}
 pcm.!default {{ type plug; slave.pcm "dac" }}
@@ -7140,7 +7143,7 @@ def _render_sip_config():
     # latency modus (lokale PBX zoals FreePBX op het net) strakker → minder
     # mond-tot-speaker-vertraging. Niet te laag i.v.m. de USB-audiobuffer (kraak).
     if s.get("sip_low_latency"):
-        au_buf, jb_delay = "40-80", "2-5"        # ~40-60 ms minder dan standaard
+        au_buf, jb_delay = "20-40", "1-3"        # minimaal (direct media + schone LAN) → laagste latency
     else:
         au_buf, jb_delay = "60-120", "4-8"       # veilig (geen onderloop/kraak)
     cfg = ("module_path      /usr/lib/baresip/modules\n"

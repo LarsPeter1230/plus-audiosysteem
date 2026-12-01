@@ -32,10 +32,28 @@ winkeltoestel ──SIP/RTP──> FreePBX (LAN) ──SIP/RTP──> baresip op
 | baresip audio_buffer | 60–120 ms | **40–80 ms** (idem) |
 | Pakketisatie (ptime 20) | 20 ms | 20 ms (niet weg te krijgen) |
 
-**Praktische ondergrens ≈ 100–150 ms** mond-tot-speaker. Echt "0 ms" bestaat niet: pakketisatie +
-een minimale jitterbuffer + de ALSA/USB-audiobuffer vormen een harde vloer. **Let op:** het
-USB-audioapparaat zit al tegen zijn buffer-ondergrens aan (PLUS Radio moest juist omhóóg i.v.m.
-USB-full-speed-haperingen) — daarom niet lager dan de waarden hieronder, anders krijg je gekraak.
+**Praktische ondergrens ≈ 80–100 ms** mond-tot-speaker. Echt "0 ms" bestaat niet: pakketisatie +
+een minimale jitterbuffer + de ALSA/USB-audiobuffer vormen een harde vloer.
+
+### Resultaat na tuning (2026-12-01, v7.22.0)
+Gemeten/ingesteld op de live VM:
+| Onderdeel | Latency | Bron |
+|---|---|---|
+| Pakketisatie (G.722, ptime 20) | ~20 ms | vast |
+| Netwerk (enkele richting) | ~1,3 ms | gemeten RTT 2,6 ms |
+| baresip jitterbuffer (`1-3`) | ~20–40 ms | config |
+| baresip→ALSA **dmix** (`buffer_size 2048`) | **~43 ms** (was ~170) | `hw_params` bevestigd |
+| DAC + versterker + lucht | <5 ms | verwaarloosbaar |
+| **Totaal** | **~90–110 ms** (was ~230–280) | — |
+
+**Stabiliteit:** de 43 ms-dmix is getest met 60 s pink noise op volle doorvoer → **0 xruns** (geen
+gekraak) op de USB-codec. Hoor je ooit tóch klikjes op álle winkelaudio → dmix `buffer_size` terug
+naar 4096 (period 1024) = ~85 ms (nog altijd veel beter dan 170). Staat in `_render_asound` (app.py).
+
+**Let op — meten kan niet volautomatisch akoestisch:** de USB-codec heeft **geen loopback/monitor van
+de uitgang** (enige capture = de Lisa line-in). De speaker-uitgang is dus niet digitaal terug te
+lezen op de VM. Voor één exact akoestisch getal: bel 321 met een telefoon en neem met een **tweede
+telefoon** tegelijk je eigen stem + de speaker op; het gat ertussen = de echte latency.
 
 ---
 

@@ -5635,10 +5635,13 @@ def _render_asound(play_card, cap_card):
 pcm.hwout {{ type hw; card {pc}; device 0 }}
 ctl.hwout {{ type hw; card {pc} }}
 pcm.dmixed {{ type dmix; ipc_key 5678293; ipc_perm 0666;
-  slave {{ pcm "hwout"; rate 48000; channels 2; period_size 512; buffer_size 2048 }} }}
-# buffer_size 2048 @48k = ~43 ms playback-latency (was 8192 = ~170 ms). Verlaagd voor
-# lage live-omroep-latency; getest stabiel op de USB-codec (0 xruns/60s volle doorvoer).
-# Hoor je ooit gekraak op álle winkelaudio → verhoog naar period 1024/buffer 4096 (~85 ms).
+  slave {{ pcm "hwout"; rate 48000; channels 2; period_size 1024; buffer_size 8192 }} }}
+# buffer_size 8192 @48k = ~170 ms playback-latency. Dit is de BEWEZEN-STABIELE waarde voor
+# deze USB-full-speed-codec. v7.22.0 verlaagde dit naar 2048 (~43 ms) voor lage live-omroep-
+# latency, maar dat liet ALLE winkelaudio haperen (radio/presets/Spotify/TTS lopen allemaal
+# door dmixed). De 0-xruns-test was misleidend: de USB-codec heeft geen output-loopback, dus
+# de speaker-uitgang is nooit echt gemeten. NIET opnieuw verlagen zonder echte speaker-test;
+# lage omroep-latency weegt niet op tegen de hele dag haperende radio.
 pcm.dac {{ type plug; slave.pcm "dmixed" }}
 ctl.dac {{ type hw; card {pc} }}
 pcm.!default {{ type plug; slave.pcm "dac" }}

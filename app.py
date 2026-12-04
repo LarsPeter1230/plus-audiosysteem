@@ -5183,12 +5183,13 @@ def api_pi_restart_raspotify():
 GLR_BIN     = os.path.join(os.path.expanduser("~"), "go-librespot", "go-librespot")
 GLR_SERVICE = "go-librespot.service"
 GLR_REPO    = "devgianlu/go-librespot"
-# Laatst bekend-goede versie (bijgewerkt 2026-08-21). Fallback als de
-# GitHub-API onbereikbaar is.
+# Laatst bekend-goede versie (bijgewerkt 2026-12-04). Fallback als de
+# GitHub-API onbereikbaar is. 0.9.0 gaf INVALID_CREDENTIALS bij login5 voor
+# gast-casten (Spotify wijzigde de zeroconf-login-flow); 0.10.7 lost dit op.
 GLR_FALLBACK = {
-    "version": "0.9.0",
-    "url": "https://github.com/devgianlu/go-librespot/releases/download/v0.9.0/go-librespot_linux_x86_64.tar.gz",
-    "sha256": "87b27ce57cc7871bad6ffac8acba7e2a89c72a7e6c7990b88bec404f449f381e",
+    "version": "0.10.7",
+    "url": "https://github.com/devgianlu/go-librespot/releases/download/v0.10.7/go-librespot_linux_x86_64.tar.gz",
+    "sha256": "0712061edc269e935492c109c215c83d2998a240775789cb77d2a803f05fd816",
 }
 
 def _ver_tuple(v):

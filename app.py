@@ -5184,8 +5184,13 @@ GLR_BIN     = os.path.join(os.path.expanduser("~"), "go-librespot", "go-librespo
 GLR_SERVICE = "go-librespot.service"
 GLR_REPO    = "devgianlu/go-librespot"
 # Laatst bekend-goede versie (bijgewerkt 2026-12-04). Fallback als de
-# GitHub-API onbereikbaar is. 0.9.0 gaf INVALID_CREDENTIALS bij login5 voor
-# gast-casten (Spotify wijzigde de zeroconf-login-flow); 0.10.7 lost dit op.
+# GitHub-API onbereikbaar is. LET OP: sinds ~4 dec 2026 faalt GAST-casten
+# (zeroconf vanaf een telefoon) met login5 INVALID_CREDENTIALS. Dat is een
+# Spotify SERVER-SIDE wijziging (maintainer devgianlu bevestigt, issue #364
+# gesloten "as not planned") — GEEN go-librespot-versie lost het op (0.10.7
+# ook niet). Het eigen device-account (type: interactive) blijft wel werken;
+# afspelen/zoeken/wachtrij loopt via de app-Spotify-tab op dat account.
+# 0.10.7 is hier puur de nieuwste stabiele versie, niet de fix voor gast-casten.
 GLR_FALLBACK = {
     "version": "0.10.7",
     "url": "https://github.com/devgianlu/go-librespot/releases/download/v0.10.7/go-librespot_linux_x86_64.tar.gz",

@@ -159,6 +159,8 @@ SETTINGS_DEFAULTS = {
     "icecast_admin_pass": "",     # secret — echte waarde staat in ~/omroepweb/settings.json (niet in de code)
     "explicit_skip": False,    # expliciete Spotify-nummers automatisch dempen + overslaan
     "explicit_allow_users": [],# casternamen (zoals 'gecast door'/historie) die WEL explicit mogen
+    "spot_connect_vol_enabled": True,  # bij een NIEUWE cast (telefoon neemt speaker over) het Spotify-volume vast zetten
+    "spot_connect_vol_pct": 50,        # naar dit percentage (0-100) — voorkomt dat een telefoon ineens op 100% knalt
     "commercial_duck_spotify": True,  # reclame op PLUS Radio → Spotify dempen + RCA laten spelen
     "commercial_replay": False,    # experimenteel: commercial (incl. gemist begin) vertraagd over Spotify
     "ha_webhook_ip": "",  # webhooks vanaf dit IP = Home Assistant (eigen logcategorie)
@@ -1826,6 +1828,50 @@ def explicit_guard_loop():
             log_action(f"Spotify-wachtrij fout: {e}", source="system")
 
 # ──────────────────────────────────────────────
+# Cast-volume: bij een NIEUWE cast het Spotify-volume vast zetten
+# ──────────────────────────────────────────────
+# Een telefoon die de speaker overneemt duwt soms zijn eigen volume (bv. 100%)
+# naar het device → ineens keihard in de winkel. We zetten het volume daarom
+# één keer per nieuwe cast-sessie terug naar een vaste waarde (instelbaar in
+# Beheer → Spotify). Daarna mag de caster het volume vrij aanpassen. De eigen
+# app-weergave (play_origin == eigen device_id) blijft ongemoeid.
+SPOT_CONNECT_POLL_SECS = 0.8
+_last_cast_vol_id = None     # play_origin_device_id waarvoor we het volume al zetten
+
+def _spot_connect_volume_tick():
+    global _last_cast_vol_id
+    if settings.get("demo_mode"):
+        return
+    if not (PI_LOCAL_GLR and settings.get("spot_connect_vol_enabled", True)):
+        _last_cast_vol_id = None          # uit → niets onthouden
+        return
+    d = _vm_glr_status(max_age=0.7)
+    if not d:
+        return
+    own  = d.get("device_id") or ""
+    poid = d.get("play_origin_device_id") or ""
+    # Geen externe cast actief (niets speelt, of de eigen app/device bestuurt het)
+    # → vergeet de vorige, zodat de volgende cast opnieuw triggert.
+    if not poid or poid == own:
+        _last_cast_vol_id = None
+        return
+    if poid == _last_cast_vol_id:
+        return                            # deze cast al afgehandeld
+    pct = max(0, min(100, int(settings.get("spot_connect_vol_pct", 50) or 0)))
+    if _glr_post("/player/volume", json.dumps({"volume": pct})):
+        _last_cast_vol_id = poid
+        log_action(f"Nieuwe Spotify-cast → volume op {pct}% gezet", source="spotify")
+    # mislukt → geen id onthouden; de volgende tick probeert opnieuw
+
+def _spot_connect_volume_loop():
+    while True:
+        time.sleep(SPOT_CONNECT_POLL_SECS)
+        try:
+            _spot_connect_volume_tick()
+        except Exception:
+            pass
+
+# ──────────────────────────────────────────────
 # Login rate limiting
 # ──────────────────────────────────────────────
 _login_attempts: dict = {}
@@ -3306,6 +3352,7 @@ start_scheduler_once()
 if PI_ENABLED or PI_LOCAL_GLR:
     threading.Thread(target=_pi_keepalive_loop, daemon=True).start()
     threading.Thread(target=explicit_guard_loop, daemon=True).start()
+    threading.Thread(target=_spot_connect_volume_loop, daemon=True).start()
 
 # ──────────────────────────────────────────────
 # Preset helpers
@@ -5183,18 +5230,16 @@ def api_pi_restart_raspotify():
 GLR_BIN     = os.path.join(os.path.expanduser("~"), "go-librespot", "go-librespot")
 GLR_SERVICE = "go-librespot.service"
 GLR_REPO    = "devgianlu/go-librespot"
-# Laatst bekend-goede versie (bijgewerkt 2026-12-04). Fallback als de
-# GitHub-API onbereikbaar is. LET OP: sinds ~4 dec 2026 faalt GAST-casten
-# (zeroconf vanaf een telefoon) met login5 INVALID_CREDENTIALS. Dat is een
-# Spotify SERVER-SIDE wijziging (maintainer devgianlu bevestigt, issue #364
-# gesloten "as not planned") — GEEN go-librespot-versie lost het op (0.10.7
-# ook niet). Het eigen device-account (type: interactive) blijft wel werken;
-# afspelen/zoeken/wachtrij loopt via de app-Spotify-tab op dat account.
-# 0.10.7 is hier puur de nieuwste stabiele versie, niet de fix voor gast-casten.
+# Laatst bekend-goede versie (bijgewerkt 2026-12-09). Fallback als de
+# GitHub-API onbereikbaar is. Het GAST-casten dat vanaf ~4 dec 2026 faalde met
+# login5 INVALID_CREDENTIALS (Spotify wijzigde de zeroconf-login-flow) is
+# OPGELOST in go-librespot 0.10.8 (8 dec): commit "fix(zeroconf): include
+# clientID and updated protocol fields in getInfo". Live geverifieerd: gast-cast
+# geslaagd na de upgrade. Daarom is 0.10.8 nu de bekend-goede fallback.
 GLR_FALLBACK = {
-    "version": "0.10.7",
-    "url": "https://github.com/devgianlu/go-librespot/releases/download/v0.10.7/go-librespot_linux_x86_64.tar.gz",
-    "sha256": "0712061edc269e935492c109c215c83d2998a240775789cb77d2a803f05fd816",
+    "version": "0.10.8",
+    "url": "https://github.com/devgianlu/go-librespot/releases/download/v0.10.8/go-librespot_linux_x86_64.tar.gz",
+    "sha256": "e6998d8b8f37d759f649677f67559988e6a1bef858b7ed16a1efb9cb2e6c817e",
 }
 
 def _ver_tuple(v):
@@ -5338,20 +5383,27 @@ def api_spotify_fix():
                     yield _sse({"t": "end", "result": "fail", "msg": "Vraag een beheerder om 'Spotify fixen' uit te voeren voor de diepere reparatie."})
                     return
                 yield _sse({"t": "log", "lvl": "info", "msg": "Logs analyseren..."})
-                logtxt = _glr_recent_log(300, 400)
-                miss   = logtxt.count("missing blob")
+                logtxt  = _glr_recent_log(1800, 1200)
+                miss    = logtxt.count("missing blob")
+                inval   = logtxt.count("INVALID_CREDENTIALS")
+                refused = logtxt.count("refused zeroconf")
+                cast_trouble = miss + inval + refused
                 active = _glr_service_active()
                 st     = _glr_status_dict()
                 authed = bool(st.get("username"))
                 cur    = _glr_running_version()
                 yield _sse({"t": "log", "lvl": "info",
-                            "msg": "Service %s - %s - %dx 'missing blob' in recente logs." % (
+                            "msg": "Service %s - %s - cast-fouten in recente logs: %dx 'missing blob', %dx login-weigering, %dx cast geweigerd." % (
                                 "actief" if active else "NIET actief",
-                                ("ingelogd" if authed else "niet ingelogd"), miss)})
+                                ("ingelogd" if authed else "niet ingelogd"), miss, inval, refused)})
                 did_update = False
-                if miss > 0:
-                    yield _sse({"t": "log", "lvl": "warn",
-                                "msg": "'missing blob' = de Spotify-app gebruikt een nieuwer Connect-protocol dan deze go-librespot aankan."})
+                if cast_trouble > 0:
+                    if inval or refused:
+                        yield _sse({"t": "log", "lvl": "warn",
+                                    "msg": "Casten vanaf een telefoon wordt geweigerd (Spotify login-fout). Dit wordt meestal opgelost door een nieuwere go-librespot."})
+                    elif miss:
+                        yield _sse({"t": "log", "lvl": "warn",
+                                    "msg": "'missing blob' = de Spotify-app gebruikt een nieuwer Connect-protocol dan deze go-librespot aankan."})
                     latest = _glr_latest_release()
                     yield _sse({"t": "log", "lvl": "info",
                                 "msg": "Huidig: %s - nieuwste: %s." % (cur or "?", latest.get("version","?"))})
@@ -5364,9 +5416,9 @@ def api_spotify_fix():
                                             "msg": "Bijwerken is niet gelukt. Details staan hierboven."}); return
                         did_update = True
                     else:
-                        yield _sse({"t": "log", "lvl": "info", "msg": "Al op de nieuwste versie -- een herstart proberen."})
+                        yield _sse({"t": "log", "lvl": "info", "msg": "Al op de nieuwste go-librespot -- een herstart proberen. (Lukt casten daarna nog steeds niet, dan is het mogelijk een Spotify-wijziging waarvoor nog geen nieuwe go-librespot is uitgebracht.)"})
                 else:
-                    yield _sse({"t": "log", "lvl": "info", "msg": "Geen 'missing blob'-fout -- waarschijnlijk een tijdelijke hapering; herstart proberen."})
+                    yield _sse({"t": "log", "lvl": "info", "msg": "Geen cast-fout in de logs -- waarschijnlijk een tijdelijke hapering; herstart proberen."})
                 yield _sse({"t": "log", "lvl": "info", "msg": "go-librespot herstarten..."})
                 pi_raspotify_restart()
                 st = _fix_wait_healthy(16)
@@ -5506,6 +5558,30 @@ def api_spotify_explicit():
                + f", uitzonderingen={n_allow}", source="admin")
     return jsonify(ok=True, skip=settings["explicit_skip"],
                    allow=settings.get("explicit_allow_users") or [])
+
+@app.route("/api/spotify/connect_volume", methods=["GET", "POST"])
+def api_spotify_connect_volume():
+    """Aan/uit + percentage voor 'zet het Spotify-volume bij een nieuwe cast'."""
+    admin_required()
+    if request.method == "GET":
+        return jsonify(ok=True,
+                       enabled=bool(settings.get("spot_connect_vol_enabled", True)),
+                       pct=int(settings.get("spot_connect_vol_pct", 50)))
+    data = request.get_json(silent=True) or {}
+    settings["spot_connect_vol_enabled"] = bool(data.get("enabled"))
+    try:
+        pct = int(data.get("pct", 50))
+    except Exception:
+        pct = 50
+    settings["spot_connect_vol_pct"] = max(0, min(100, pct))
+    _save_json(SETTINGS_JSON, settings)
+    global _last_cast_vol_id
+    _last_cast_vol_id = None     # opnieuw toepassen op de huidige/volgende cast
+    log_action("Spotify cast-volume: "
+               + ("aan" if settings["spot_connect_vol_enabled"] else "uit")
+               + f", {settings['spot_connect_vol_pct']}%", source="admin")
+    return jsonify(ok=True, enabled=settings["spot_connect_vol_enabled"],
+                   pct=settings["spot_connect_vol_pct"])
 
 # ── EQ (Spotify + PLUS Radio, 10-band) ──────────────────────────────────────
 _EQ_DOMAIN = {"spot": ("spotify", "transport"), "bg": ("omroep", "channel")}

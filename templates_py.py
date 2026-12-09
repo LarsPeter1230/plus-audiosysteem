@@ -3899,6 +3899,32 @@ BEHEER_BODY = """
   }
   </script>
   <div class="beheer-card">
+    <h3 style="display:flex;align-items:center;gap:8px"><span class="mi">volume_down</span> Volume bij verbinden</h3>
+    <label class="switch-row"><input type="checkbox" id="spcvToggle" {{ 'checked' if settings.spot_connect_vol_enabled else '' }} onchange="spcvSave()"> <span>Bij een nieuwe cast het Spotify-volume automatisch zetten<br><span class="help">Verbindt iemand met een eigen telefoon met de speaker, dan wordt het volume ingesteld op de waarde hieronder &mdash; zo knalt een telefoon niet ineens op 100%. D&aacute;&aacute;rna mag de caster het volume vrij aanpassen; de app-weergave zelf blijft ongemoeid.</span></span></label>
+    <div style="display:flex;align-items:center;gap:10px;margin-top:12px">
+      <span class="label" style="margin:0">Volume bij verbinden</span>
+      <input type="number" class="input" id="spcvPct" min="0" max="100" step="5" value="{{ settings.spot_connect_vol_pct }}" style="width:90px" oninput="document.getElementById('spcvOut').textContent=this.value+'%'">
+      <span id="spcvOut" style="font-weight:700">{{ settings.spot_connect_vol_pct }}%</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:12px">
+      <button class="btn btn-sm btn-inline" style="width:auto" onclick="spcvSave()"><span class="mi">save</span> Opslaan</button>
+      <span id="spcvMsg" style="font-size:13px;display:none"></span>
+    </div>
+  </div>
+  <script>
+  function spcvSave(){
+    var en=document.getElementById('spcvToggle').checked;
+    var pct=parseInt(document.getElementById('spcvPct').value||'50',10); if(isNaN(pct))pct=50;
+    fetch('/api/spotify/connect_volume',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({enabled:en,pct:pct})})
+      .then(function(r){return r.json();}).then(function(j){
+        var m=document.getElementById('spcvMsg'); if(!m) return;
+        m.style.display='inline'; m.style.color=j.ok?'#4b7a12':'#c62828'; m.textContent=j.ok?'Opgeslagen':'Fout';
+        if(j.ok){document.getElementById('spcvPct').value=j.pct; document.getElementById('spcvOut').textContent=j.pct+'%';}
+        setTimeout(function(){m.style.display='none';},2500);
+      }).catch(function(){ var m=document.getElementById('spcvMsg'); if(m){m.style.display='inline';m.style.color='#c62828';m.textContent='Netwerkfout';} });
+  }
+  </script>
+  <div class="beheer-card">
     <h3 style="display:flex;align-items:center;gap:8px"><img src="{{ spotify_logo }}" alt="Spotify" style="height:20px"> Reclame over Spotify</h3>
     <label class="switch-row"><input type="checkbox" id="commDuckToggle" {{ 'checked' if settings.commercial_duck_spotify else '' }} onchange="spCommToggle('commercial_duck_spotify',this)"> <span>Spotify automatisch dempen tijdens een reclame</span></label>
     <label class="switch-row"><input type="checkbox" id="commReplayToggle" {{ 'checked' if settings.commercial_replay else '' }} onchange="spCommToggle('commercial_replay',this)"> <span>Reclame <b>tussen de nummers</b> over Spotify afspelen <span style="color:#b37e00;font-weight:700">(experimenteel)</span><br><span class="help">Neemt de reclame compleet op en speelt 'm af bij de e&eacute;rstvolgende nummerovergang &mdash; nooit midden in een nummer. Test op een rustig moment.</span></span></label>

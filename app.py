@@ -3210,7 +3210,9 @@ def run_automation(a, test=False):
                 if txt:
                     # tts_speak_async is synchroon (speelt vóór het teruggeeft), dus
                     # vervolg-acties (bijv. muziek stoppen) draaien ná de omroep.
-                    tts_speak_async(txt, gain_pct=int(act.get("gain", DEFAULT_TTS_GAIN)),
+                    tts_speak_async(txt, voice=(act.get("voice") or "").strip(),
+                                    lang=(act.get("lang") or DEFAULT_TTS_LANG),
+                                    gain_pct=int(act.get("gain", DEFAULT_TTS_GAIN)),
                                     use_preroll=bool(act.get("intro", True)),
                                     use_outro=bool(act.get("outro", False)),
                                     log_user=name)
@@ -6890,10 +6892,17 @@ def _sanitize_automation(data, aid=None):
             elif typ == "tts":
                 txt = (str(a.get("text") or "")).strip()
                 if txt:
-                    acts.append({"type": "tts", "text": txt[:500],
-                                 "gain": max(0, min(200, int(a.get("gain", DEFAULT_TTS_GAIN)))),
-                                 "intro": bool(a.get("intro", True)),
-                                 "outro": bool(a.get("outro", False))})
+                    tts_act = {"type": "tts", "text": txt[:500],
+                               "gain": max(0, min(200, int(a.get("gain", DEFAULT_TTS_GAIN)))),
+                               "intro": bool(a.get("intro", True)),
+                               "outro": bool(a.get("outro", False))}
+                    # Optionele eigen stem/taal per omroep (bv. een echte Engelse stem
+                    # voor een Engelse tekst i.p.v. de NL-standaardstem).
+                    vc = re.sub(r"[^A-Za-z0-9-]", "", str(a.get("voice") or ""))[:40]
+                    lg = re.sub(r"[^A-Za-z-]", "", str(a.get("lang") or ""))[:10]
+                    if vc: tts_act["voice"] = vc
+                    if lg: tts_act["lang"] = lg
+                    acts.append(tts_act)
             elif typ == "wait":
                 acts.append({"type": "wait", "seconds": max(0, min(600, int(a.get("seconds", 1))))})
             elif typ == "spotify":

@@ -116,7 +116,7 @@ def _save_json(path, obj):
 # State laden
 # ──────────────────────────────────────────────
 SETTINGS_DEFAULTS = {
-    "version": "v7.22.0",
+    "version": "v7.26.0",
     "onboarded": False,           # eerste-keer-wizard doorlopen? (verse install = False)
     "demo_mode": False,           # demo: audio via dit apparaat (laptop), geen winkelhardware
     "eq_spot": [50, 50, 50, 50, 50, 50, 50, 50, 50, 50],   # 10-band Spotify-EQ (0-100, 50=vlak)
@@ -7237,9 +7237,9 @@ def _render_sip_config():
     # latency modus (lokale PBX zoals FreePBX op het net) strakker → minder
     # mond-tot-speaker-vertraging. Niet te laag i.v.m. de USB-audiobuffer (kraak).
     if s.get("sip_low_latency"):
-        au_buf, jb_delay = "20-40", "1-3"        # minimaal (direct media + schone LAN) → laagste latency
+        au_buf, jb_delay = "40-80", "2-5"        # lage latency, maar met genoeg buffer tegen wegvallende audio
     else:
-        au_buf, jb_delay = "60-120", "4-8"       # veilig (geen onderloop/kraak)
+        au_buf, jb_delay = "60-120", "4-8"       # veilig (geen onderloop/kraak) — bewezen werkend
     cfg = ("module_path      /usr/lib/baresip/modules\n"
            "sip_listen       0.0.0.0:%d\n"
            "module           account.so\n"

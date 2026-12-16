@@ -7347,10 +7347,16 @@ def _sip_on_message(data):
             log_action("Live omroep (SIP): geregistreerd bij de SBC", source="sip")
         _sip_state["registered"] = True
     elif typ in ("REGISTER_FAIL", "UNREGISTERING"):
+        if _sip_state.get("registered"):
+            log_action("Live omroep (SIP): registratie bij de SBC weg (%s) — "
+                       "bellen naar de omroep-extensie werkt nu NIET tot herregistratie"
+                       % typ, source="sip")
         _sip_state["registered"] = False
     elif typ == "CALL_INCOMING":
         peer = msg.get("peeruri") or msg.get("param") or ""
         _sip_state["last_peer"] = peer
+        log_action("Live omroep: inkomende oproep van %s"
+                   % (_sip_peer_ext(peer) or peer or "onbekend"), source="sip")
         threading.Thread(target=_sip_handle_call, args=(peer,), daemon=True).start()
     elif typ == "CALL_CLOSED":
         _sip_call_ended.set()
@@ -7450,9 +7456,18 @@ def _sip_handle_call(peer):
         log_action("Live omroep geweigerd — toestel %s (niet toegestaan / buitenlijn)"
                    % (ext or "onbekend"), source="sip")
         return
-    if _sip_state.get("in_call") or not _sip_cfg_ok():
+    if _sip_state.get("in_call"):
+        log_action("Live omroep: oproep van toestel %s genegeerd — er loopt al een "
+                   "omroep" % (ext or "onbekend"), source="sip")
         _sip_send("hangup"); return
-    if not duck_lock.acquire(timeout=2):         # er loopt al een omroep → bezet
+    if not _sip_cfg_ok():
+        log_action("Live omroep: oproep van toestel %s genegeerd — SIP niet volledig "
+                   "ingesteld" % (ext or "onbekend"), source="sip")
+        _sip_send("hangup"); return
+    if not duck_lock.acquire(timeout=8):         # preset/TTS/reclame loopt → even wachten
+        log_action("Live omroep: oproep van toestel %s genegeerd — audio was bezet "
+                   "(preset/TTS/reclame liep nog), probeer het opnieuw"
+                   % (ext or "onbekend"), source="sip")
         _sip_send("hangup"); return
     prev_bg = get_bg_volume_pct()
     t_duck  = None

@@ -116,7 +116,7 @@ def _save_json(path, obj):
 # State laden
 # ──────────────────────────────────────────────
 SETTINGS_DEFAULTS = {
-    "version": "v7.29.0",
+    "version": "v7.30.0",
     "onboarded": False,           # eerste-keer-wizard doorlopen? (verse install = False)
     "demo_mode": False,           # demo: audio via dit apparaat (laptop), geen winkelhardware
     "eq_spot": [50, 50, 50, 50, 50, 50, 50, 50, 50, 50],   # 10-band Spotify-EQ (0-100, 50=vlak)
@@ -3104,9 +3104,99 @@ def _prune_expired_date_triggers():
 #     (skip_dates) want de winkel is dan al dicht; op een hele dag gesloten dag ook
 #     de ochtend-aanzet (geen muziek in een dichte winkel).
 OH_URL_DEFAULT = "https://pluskoelhuis.nl/wp-json/pk/v1/openingstijden"
-OH_ROLES = {"closing": 1, "music_stop": 10, "music_stop_normal": [3, 4], "morning_open": [2, 5]}
+# closing = normale sluitomroep (id 1); closing_holiday = feestdag-sluitomroep NL+EN (id 11)
+OH_ROLES = {"closing": 1, "closing_holiday": 11, "music_stop": 10,
+            "music_stop_normal": [3, 4], "morning_open": [2, 5]}
 _OH_WK_EN = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
-_oh_state = {"last_sync": 0, "last_ok": 0, "last_error": "", "summary": "", "exceptions": []}
+_oh_state = {"last_sync": 0, "last_ok": 0, "last_error": "", "summary": "",
+             "exceptions": [], "holiday_by_date": {}}
+
+# Per-feestdag passende groet (NL, EN). Gematcht op een stukje van de feestdagnaam
+# (kleine letters). Valt terug op een algemene feestdag-groet.
+_HOLIDAY_GREETINGS = [
+    ("kerst",          ("fijne kerstdagen",            "a Merry Christmas")),
+    ("oudejaar",       ("een gezellige jaarwisseling", "a lovely New Year's Eve")),
+    ("oudjaar",        ("een gezellige jaarwisseling", "a lovely New Year's Eve")),
+    ("nieuwjaar",      ("een gelukkig nieuwjaar",      "a Happy New Year")),
+    ("goede vrijdag",  ("een fijn paasweekend",        "a pleasant Easter weekend")),
+    ("pasen",          ("fijne paasdagen",             "a Happy Easter")),
+    ("paasdag",        ("fijne paasdagen",             "a Happy Easter")),
+    ("pinkster",       ("fijne pinksterdagen",         "a pleasant Whitsun")),
+    ("hemelvaart",     ("een fijne Hemelvaartsdag",    "a pleasant day")),
+    ("koningsdag",     ("een fijne Koningsdag",        "a happy King's Day")),
+    ("bevrijdingsdag", ("een fijne Bevrijdingsdag",    "a pleasant Liberation Day")),
+]
+_HOLIDAY_DEFAULT = ("fijne feestdagen", "a pleasant holiday season")
+
+def _holiday_greeting(name):
+    n = (name or "").lower()
+    for key, pair in _HOLIDAY_GREETINGS:
+        if key in n:
+            return pair
+    return _HOLIDAY_DEFAULT
+
+def _holiday_fill(text, iso=None):
+    """Vervangt {feestdag_nl}/{feestdag_en} door de passende groet voor de feestdag
+    van die datum (vandaag als iso ontbreekt). Onbekende feestdag → algemene groet."""
+    if "{feestdag" not in (text or ""):
+        return text
+    iso = iso or date.today().isoformat()
+    name = (_oh_state.get("holiday_by_date") or {}).get(iso, "")
+    nl, en = _holiday_greeting(name)
+    return text.replace("{feestdag_nl}", nl).replace("{feestdag_en}", en)
+
+# Feestdag-sluitomroep: zelfde opbouw als de normale, maar als spraak in NL (Fenna)
+# + EN (Sonia) met een per-feestdag passende groet. Alleen op dagen met afwijkende
+# (feestdag-)tijden; normale dagen houden de bestaande omroep (id 1).
+_HOLIDAY_CLOSING_ACTIONS = [
+    {"type": "tts",
+     "text": ("Beste klanten, over enkele ogenblikken sluit onze winkel. Wij verzoeken u "
+              "vriendelijk om af te rekenen bij de kassa. Wij wensen u {feestdag_nl} en tot ziens."),
+     "gain": 100, "intro": True, "outro": False,
+     "voice": "nl-NL-FennaNeural", "lang": "nl-NL"},
+    {"type": "tts",
+     "text": ("Dear customers, in a few moments our store will be closing. We kindly ask you to "
+              "make your way to the checkout. We wish you {feestdag_en} and hope to see you again soon."),
+     "gain": 100, "intro": False, "outro": True,
+     "voice": "en-GB-SoniaNeural", "lang": "en-GB"},
+]
+
+def _ensure_holiday_closing_automation():
+    """Zorgt dat de feestdag-sluitomroep (id 11) bestaat. Bestaat 'ie al, dan niets
+    overschrijven (de gebruiker kan de tekst hebben aangepast)."""
+    hid = OH_ROLES["closing_holiday"]
+    with _autom_lock:
+        if any(a.get("id") == hid for a in automations):
+            return
+        automations.append({
+            "id": hid, "name": "Feestdag — sluitomroep (NL + EN)", "enabled": True,
+            "last_run": 0, "triggers": [], "conditions": [], "condition_mode": "all",
+            "skip_dates": [], "actions": [dict(a) for a in _HOLIDAY_CLOSING_ACTIONS],
+        })
+        _save_automations()
+
+def _prewarm_holiday_tts(closing_days):
+    """Genereert (en cachet) vooraf de NL+EN spraak voor elke feestdag-sluitdag, zodat
+    de geplande omroep altijd een cache-hit is (gegarandeerd Fenna/Sonia, geen reserve-
+    stem). Draait in een aparte thread; faalt stil per tekst."""
+    with _autom_lock:
+        hc = next((a for a in automations if a.get("id") == OH_ROLES["closing_holiday"]), None)
+        acts = [dict(a) for a in (hc.get("actions") if hc else _HOLIDAY_CLOSING_ACTIONS)
+                if a.get("type") == "tts"]
+    def _run():
+        for act in acts:
+            voice = (act.get("voice") or "").strip()
+            lang  = act.get("lang") or DEFAULT_TTS_LANG
+            for iso in closing_days:
+                filled = _holiday_fill(act.get("text") or "", iso)
+                try:
+                    w = _tts_generate_to_wav(filled, voice, 165, lang)
+                    if w:
+                        try: os.remove(w)
+                        except Exception: pass
+                except Exception:
+                    pass
+    threading.Thread(target=_run, daemon=True).start()
 
 def _hm_add_min(hm, delta):
     """'HH:MM' + delta minuten → 'HH:MM' (binnen dezelfde dag geklemd)."""
@@ -3137,15 +3227,19 @@ def _sync_opening_hours(days_ahead=21):
         log_action("Openingstijden-sync mislukt (API onbereikbaar): %s — vorige planning blijft staan"
                    % (str(e)[:120]), source="schedule")
         return
+    _ensure_holiday_closing_automation()
     weekly = data.get("weekly") or {}
     today = date.today().isoformat()
     def weekly_close(iso):
         try:    w = weekly.get(_OH_WK_EN[date.fromisoformat(iso).weekday()]) or {}
         except Exception: return None
         return None if w.get("closed") else (w.get("closes") or None)
-    closing_days = []        # [(datum, sluittijd)] afwijkende OPEN dagen → omroep + muziek-uit
-    suppress = set()         # alle afwijkende dagen → normale 21:xx onderdrukken
-    closed_days = []         # hele dag dicht (bevestigd) → ook ochtend onderdrukken
+    holiday_days = []        # [(datum, sluittijd)] afwijkende dag MET feestdagnaam → NL+EN omroep (id 11)
+    plain_days   = []        # [(datum, sluittijd)] afwijkende dag ZONDER feestdagnaam → normale omroep, aangepaste tijd (id 1)
+    all_close    = []        # alle afwijkende OPEN dagen → muziek-uit (id 10)
+    suppress     = set()     # alle afwijkende dagen → normale 21:xx onderdrukken
+    closed_days  = []        # hele dag dicht (bevestigd) → ook ochtend onderdrukken
+    holiday_by_date = {}
     for d in (data.get("days") or []):
         iso = d.get("date")
         if not iso or iso < today:
@@ -3158,7 +3252,12 @@ def _sync_opening_hours(days_ahead=21):
         if not (isinstance(closes, str) and re.match(r"^\d{2}:\d{2}$", closes)):
             continue
         if closes != weekly_close(iso):          # afwijkende sluittijd
-            closing_days.append((iso, closes)); suppress.add(iso)
+            suppress.add(iso); all_close.append((iso, closes))
+            hol = (d.get("holiday") or "").strip()
+            if hol:
+                holiday_days.append((iso, closes)); holiday_by_date[iso] = hol
+            else:
+                plain_days.append((iso, closes))
 
     def _group(pairs, offset):                   # {(tijd): [datums]} → [{time,dates}]
         times = {}
@@ -3166,18 +3265,27 @@ def _sync_opening_hours(days_ahead=21):
             times.setdefault(_hm_add_min(closes, offset), []).append(iso)
         return [{"time": tm, "dates": sorted(set(v))} for tm, v in sorted(times.items())]
 
+    _oh_state["holiday_by_date"] = holiday_by_date   # vóór pre-warm/runtime nodig
     with _autom_lock:
         by_id = {a.get("id"): a for a in automations}
-        ca = by_id.get(OH_ROLES["closing"])
-        if ca is not None:
-            manual = [t for t in (ca.get("triggers") or []) if not (isinstance(t, dict) and t.get("dates"))]
-            ca["triggers"] = manual + _group(closing_days, -10) + _group(closing_days, -5) + _group(closing_days, -1)
-            ca["skip_dates"] = sorted(suppress)
-        ms = by_id.get(OH_ROLES["music_stop"])
-        if ms is not None:
-            manual = [t for t in (ms.get("triggers") or []) if not (isinstance(t, dict) and t.get("dates"))]
-            ms["triggers"] = manual + _group(closing_days, 30)
-            ms["skip_dates"] = []
+        def _set(mid, date_triggers, skip):
+            a = by_id.get(mid)
+            if a is None:
+                return
+            manual = [t for t in (a.get("triggers") or []) if not (isinstance(t, dict) and t.get("dates"))]
+            a["triggers"] = manual + date_triggers
+            a["skip_dates"] = skip
+        # normale sluitomroep (id 1): alleen afwijkende dagen ZÓNDER feestdagnaam (normale tekst,
+        # aangepaste tijd); weekdag-triggers onderdrukt op álle afwijkende dagen
+        _set(OH_ROLES["closing"],
+             _group(plain_days, -10) + _group(plain_days, -5) + _group(plain_days, -1),
+             sorted(suppress))
+        # feestdag-sluitomroep (id 11): NL+EN met passende groet, op de feestdagen
+        _set(OH_ROLES["closing_holiday"],
+             _group(holiday_days, -10) + _group(holiday_days, -5) + _group(holiday_days, -1),
+             [])
+        # alle muziek uit (id 10): 30 min ná sluit, op álle afwijkende dagen
+        _set(OH_ROLES["music_stop"], _group(all_close, 30), [])
         for mid in OH_ROLES["music_stop_normal"]:
             if by_id.get(mid) is not None:
                 by_id[mid]["skip_dates"] = sorted(suppress)
@@ -3186,13 +3294,15 @@ def _sync_opening_hours(days_ahead=21):
                 by_id[mid]["skip_dates"] = sorted(closed_days)
     _prune_expired_date_triggers()
     _save_automations()
-    summ = ", ".join(["%s→%s" % (i, c) for i, c in closing_days]
+    _prewarm_holiday_tts([i for i, _ in holiday_days])   # cache alvast warmen (betrouwbaar)
+    summ = ", ".join(["%s→%s%s" % (i, c, " (" + holiday_by_date[i] + ")" if i in holiday_by_date else "")
+                      for i, c in all_close]
                      + ["%s (dicht)" % c for c in closed_days]) or "geen afwijkende dagen"
     _oh_state.update({"last_sync": int(time.time()), "last_ok": int(time.time()),
                       "last_error": "", "summary": summ,
-                      "exceptions": [i for i, _ in closing_days] + closed_days})
+                      "exceptions": [i for i, _ in all_close] + closed_days})
     log_action("Openingstijden gesynchroniseerd: %d afwijkende dag(en) ingepland (%s)"
-               % (len(closing_days) + len(closed_days), summ), source="schedule")
+               % (len(all_close) + len(closed_days), summ), source="schedule")
 
 def _opening_hours_loop():
     time.sleep(8)                                # even wachten tot de app volledig op is
@@ -3247,6 +3357,7 @@ if automations is None:               # eerste keer → migreren + voorbeelden
     _save_automations()
     _schedules.clear()                # oude scheduler inert maken (schedules.json blijft backup)
 _prune_expired_date_triggers()        # verlopen eenmalige datum-triggers opruimen
+_ensure_holiday_closing_automation()  # feestdag-sluitomroep (id 11) aanmaken indien nog niet aanwezig
 
 def run_preset_sequence(preset_ids, intro=True, outro=True, log_user="Automatisering"):
     """Speel presets vloeiend achter elkaar: intro alleen vóór de eerste, outro
@@ -3345,7 +3456,7 @@ def run_automation(a, test=False):
             elif typ == "channel":
                 lisa_set_channel(2 if int(act.get("channel", 1)) == 2 else 1)
             elif typ == "tts":
-                txt = (act.get("text") or "").strip()
+                txt = _holiday_fill((act.get("text") or "").strip())
                 if txt:
                     # tts_speak_async is synchroon (speelt vóór het teruggeeft), dus
                     # vervolg-acties (bijv. muziek stoppen) draaien ná de omroep.

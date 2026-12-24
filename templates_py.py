@@ -4500,6 +4500,14 @@ BEHEER_BODY = """
     <div><h1 style="margin:0">Automatiseringen</h1><div class="help">Triggers op tijd/dag &rarr; acties (presets, RCA, volume, kanaal, TTS). Vervangt HA-automatiseringen.</div></div>
     <button class="btn btn-primary btn-inline" style="width:auto;flex:0 0 auto" onclick="amNew()"><span class="mi">add</span> Nieuwe automatisering</button>
   </div>
+  <div id="ohBox" style="background:var(--btnh);border-radius:10px;padding:12px 14px;margin:4px 0 12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+    <span class="mi" style="font-size:22px;opacity:.8">event_available</span>
+    <div style="flex:1;min-width:200px">
+      <div style="font-weight:600">Sluittijden automatisch op de openingstijden</div>
+      <div class="help" id="ohStatus">Laden&hellip;</div>
+    </div>
+    <button class="btn btn-inline btn-sm" style="width:auto;padding:6px 12px" onclick="ohSync()"><span class="mi">sync</span> Nu ophalen</button>
+  </div>
   <div class="am-list" id="amList"><div class="am-empty">Laden&hellip;</div></div>
 </div>
 
@@ -4842,7 +4850,25 @@ function amSave(){
   fetch("{{ url_for('automation_save') }}",{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(_amEdit)})
     .then(function(r){return r.json();}).then(function(j){ if(j.ok){ amClose(); amLoad(); } else alert('Opslaan mislukt'); }).catch(function(){alert('Opslaan mislukt');});
 }
-document.addEventListener('DOMContentLoaded',function(){ if(document.getElementById('amList')) amLoad(); });
+function ohFmt(ts){ if(!ts)return 'nog niet'; var d=new Date(ts*1000); return d.toLocaleString('nl-NL',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+function ohLoadStatus(){
+  var el=document.getElementById('ohStatus'); if(!el)return;
+  fetch('/api/openingstijden/status',{cache:'no-store'}).then(function(r){return r.json();}).then(function(j){
+    var s=j.state||{};
+    if(!j.enabled){ el.textContent='Uitgeschakeld.'; return; }
+    var txt='Laatst gesynchroniseerd: '+ohFmt(s.last_ok)+'. ';
+    txt += (s.summary && s.summary!=='geen afwijkende dagen') ? ('Afwijkende dagen: '+s.summary+'.') : 'Geen afwijkende dagen gepland.';
+    if(s.last_error) txt += ' ⚠ Laatste poging mislukt ('+s.last_error.slice(0,60)+').';
+    el.textContent=txt;
+  }).catch(function(){ el.textContent='Status onbekend.'; });
+}
+function ohSync(){
+  var el=document.getElementById('ohStatus'); if(el)el.textContent='Ophalen&hellip;';
+  fetch('/admin/openingstijden/sync',{method:'POST'}).then(function(r){return r.json();}).then(function(j){
+    ohLoadStatus(); amLoad();
+  }).catch(function(){ if(el)el.textContent='Ophalen mislukt.'; });
+}
+document.addEventListener('DOMContentLoaded',function(){ if(document.getElementById('amList')){ amLoad(); ohLoadStatus(); } });
 </script>
 
 <script>

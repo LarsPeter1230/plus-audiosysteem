@@ -116,7 +116,7 @@ def _save_json(path, obj):
 # State laden
 # ──────────────────────────────────────────────
 SETTINGS_DEFAULTS = {
-    "version": "v7.28.0",
+    "version": "v7.29.0",
     "onboarded": False,           # eerste-keer-wizard doorlopen? (verse install = False)
     "demo_mode": False,           # demo: audio via dit apparaat (laptop), geen winkelhardware
     "eq_spot": [50, 50, 50, 50, 50, 50, 50, 50, 50, 50],   # 10-band Spotify-EQ (0-100, 50=vlak)
@@ -3066,9 +3066,10 @@ def _save_automations():
     with _autom_lock: _save_json(AUTOM_JSON, automations)
 
 def _prune_expired_date_triggers():
-    """Datum-triggers ({time,dates}) vervallen vanzelf: datums in het verleden
-    worden opgeschoond en een datum-trigger zonder toekomstige datums verdwijnt.
-    Zo blijft automations.json netjes en komen vorig-jaars feestdagen niet terug."""
+    """Datum-triggers ({time,dates}) én skip_dates vervallen vanzelf: datums in het
+    verleden worden opgeschoond en een datum-trigger zonder toekomstige datums
+    verdwijnt. Zo blijft automations.json netjes en komen vorig-jaars feestdagen
+    niet terug."""
     today = date.today().isoformat()
     changed = False
     with _autom_lock:
@@ -3087,8 +3088,120 @@ def _prune_expired_date_triggers():
                 new_trigs.append(t)
             if new_trigs != trigs:
                 a["triggers"] = new_trigs
+            if a.get("skip_dates"):
+                keep = [d for d in a["skip_dates"] if d >= today]
+                if keep != a["skip_dates"]:
+                    a["skip_dates"] = keep; changed = True
     if changed:
         _save_automations()
+
+# ── Openingstijden-sync: sluitomroep + muziek-uit automatisch op de API ──
+# De winkel-API (plus.nl → pluskoelhuis.nl) levert per datum de sluittijd, incl.
+# feestdagen/afwijkende tijden. We leiden daaruit automatisch af:
+#   - sluitomroep 10/5/1 min vóór sluit  → als datum-triggers op de closing-automatisering
+#   - alle muziek uit 30 min ná sluit    → als datum-triggers op de muziek-uit-automatisering
+#   - op zo'n afwijkende dag onderdrukken we de normale 21:xx-omroep + muziek-uit
+#     (skip_dates) want de winkel is dan al dicht; op een hele dag gesloten dag ook
+#     de ochtend-aanzet (geen muziek in een dichte winkel).
+OH_URL_DEFAULT = "https://pluskoelhuis.nl/wp-json/pk/v1/openingstijden"
+OH_ROLES = {"closing": 1, "music_stop": 10, "music_stop_normal": [3, 4], "morning_open": [2, 5]}
+_OH_WK_EN = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
+_oh_state = {"last_sync": 0, "last_ok": 0, "last_error": "", "summary": "", "exceptions": []}
+
+def _hm_add_min(hm, delta):
+    """'HH:MM' + delta minuten → 'HH:MM' (binnen dezelfde dag geklemd)."""
+    h, m = int(hm[:2]), int(hm[3:5])
+    tot = max(0, min(24 * 60 - 1, h * 60 + m + delta))
+    return "%02d:%02d" % (tot // 60, tot % 60)
+
+def _oh_fetch(url, dagen):
+    import urllib.request, urllib.parse
+    full = url + "?" + urllib.parse.urlencode({"dagen": dagen})
+    req = urllib.request.Request(full, headers={"User-Agent": "omroepweb-openingstijden/1.0",
+                                                "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=12) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+def _sync_opening_hours(days_ahead=21):
+    """Haalt de openingstijden op en plant de sluitomroep + muziek-uit automatisch
+    in op de echte sluittijden (feestdagen incl.). Faalt de API → vorige planning
+    blijft staan (niets gewist)."""
+    s = settings
+    if not s.get("opening_hours_sync_enabled", True):
+        return
+    url = (str(s.get("opening_hours_url") or "").strip() or OH_URL_DEFAULT)
+    try:
+        data = _oh_fetch(url, max(2, min(60, int(days_ahead))))
+    except Exception as e:
+        _oh_state.update({"last_sync": int(time.time()), "last_error": str(e)[:200]})
+        log_action("Openingstijden-sync mislukt (API onbereikbaar): %s — vorige planning blijft staan"
+                   % (str(e)[:120]), source="schedule")
+        return
+    weekly = data.get("weekly") or {}
+    today = date.today().isoformat()
+    def weekly_close(iso):
+        try:    w = weekly.get(_OH_WK_EN[date.fromisoformat(iso).weekday()]) or {}
+        except Exception: return None
+        return None if w.get("closed") else (w.get("closes") or None)
+    closing_days = []        # [(datum, sluittijd)] afwijkende OPEN dagen → omroep + muziek-uit
+    suppress = set()         # alle afwijkende dagen → normale 21:xx onderdrukken
+    closed_days = []         # hele dag dicht (bevestigd) → ook ochtend onderdrukken
+    for d in (data.get("days") or []):
+        iso = d.get("date")
+        if not iso or iso < today:
+            continue
+        if d.get("closed"):
+            if d.get("confirmed"):
+                closed_days.append(iso); suppress.add(iso)
+            continue
+        closes = d.get("closes")
+        if not (isinstance(closes, str) and re.match(r"^\d{2}:\d{2}$", closes)):
+            continue
+        if closes != weekly_close(iso):          # afwijkende sluittijd
+            closing_days.append((iso, closes)); suppress.add(iso)
+
+    def _group(pairs, offset):                   # {(tijd): [datums]} → [{time,dates}]
+        times = {}
+        for iso, closes in pairs:
+            times.setdefault(_hm_add_min(closes, offset), []).append(iso)
+        return [{"time": tm, "dates": sorted(set(v))} for tm, v in sorted(times.items())]
+
+    with _autom_lock:
+        by_id = {a.get("id"): a for a in automations}
+        ca = by_id.get(OH_ROLES["closing"])
+        if ca is not None:
+            manual = [t for t in (ca.get("triggers") or []) if not (isinstance(t, dict) and t.get("dates"))]
+            ca["triggers"] = manual + _group(closing_days, -10) + _group(closing_days, -5) + _group(closing_days, -1)
+            ca["skip_dates"] = sorted(suppress)
+        ms = by_id.get(OH_ROLES["music_stop"])
+        if ms is not None:
+            manual = [t for t in (ms.get("triggers") or []) if not (isinstance(t, dict) and t.get("dates"))]
+            ms["triggers"] = manual + _group(closing_days, 30)
+            ms["skip_dates"] = []
+        for mid in OH_ROLES["music_stop_normal"]:
+            if by_id.get(mid) is not None:
+                by_id[mid]["skip_dates"] = sorted(suppress)
+        for mid in OH_ROLES["morning_open"]:
+            if by_id.get(mid) is not None:
+                by_id[mid]["skip_dates"] = sorted(closed_days)
+    _prune_expired_date_triggers()
+    _save_automations()
+    summ = ", ".join(["%s→%s" % (i, c) for i, c in closing_days]
+                     + ["%s (dicht)" % c for c in closed_days]) or "geen afwijkende dagen"
+    _oh_state.update({"last_sync": int(time.time()), "last_ok": int(time.time()),
+                      "last_error": "", "summary": summ,
+                      "exceptions": [i for i, _ in closing_days] + closed_days})
+    log_action("Openingstijden gesynchroniseerd: %d afwijkende dag(en) ingepland (%s)"
+               % (len(closing_days) + len(closed_days), summ), source="schedule")
+
+def _opening_hours_loop():
+    time.sleep(8)                                # even wachten tot de app volledig op is
+    while True:
+        try:
+            _sync_opening_hours()
+        except Exception as e:
+            log_action("Openingstijden-sync fout: %s" % e, source="system")
+        time.sleep(6 * 3600)                     # 4×/dag (API ververst 3×/dag)
 
 def _new_autom_id():
     with _autom_lock:
@@ -3286,12 +3399,15 @@ def _process_automations(now_ts, day, now_hm):
         if not a.get("enabled", True):
             continue
         today_iso = date.today().isoformat()
+        skip = set(a.get("skip_dates") or [])
         def _tfire(t):
             if t.get("type") == "webhook" or t.get("time") != now_hm:
                 return False
             ds = t.get("dates")
-            if ds:                              # eenmalige datum-trigger: dag-van-week genegeerd
+            if ds:                              # eenmalige datum-trigger: dag-van-week + skip_dates genegeerd
                 return today_iso in ds
+            if today_iso in skip:               # afwijkende dag → normale weekdag-trigger onderdrukt
+                return False
             return (not t.get("days")) or (day in t["days"])
         match = any(_tfire(t) for t in (a.get("triggers") or []))
         if not match:
@@ -3371,12 +3487,14 @@ def start_scheduler_once():
     if _scheduler_active: return
     if fcntl is None:
         threading.Thread(target=scheduler_loop, daemon=True).start()
+        threading.Thread(target=_opening_hours_loop, daemon=True).start()
         _scheduler_active = True; return
     try:
         _sched_lockfile = open(SCHED_LOCK_PATH, "w")
         fcntl.flock(_sched_lockfile, fcntl.LOCK_EX | fcntl.LOCK_NB)
         _sched_lockfile.write(str(os.getpid())); _sched_lockfile.flush()
         threading.Thread(target=scheduler_loop, daemon=True).start()
+        threading.Thread(target=_opening_hours_loop, daemon=True).start()   # sluitomroep/muziek-uit op API
         _scheduler_active = True
     except BlockingIOError:
         pass
@@ -6916,6 +7034,15 @@ def _sanitize_automation(data, aid=None):
         elif ct == "day":
             conds.append({"type": "day", "days": [d for d in (c.get("days") or []) if d in _DAY_ORDER]})
     cond_mode = "any" if data.get("condition_mode") == "any" else "all"
+    skip_dates = []
+    for d in (data.get("skip_dates") or []):
+        d = str(d).strip()
+        if re.match(r"^\d{4}-\d{2}-\d{2}$", d):
+            try:
+                date.fromisoformat(d); skip_dates.append(d)
+            except Exception:
+                pass
+    skip_dates = sorted(set(skip_dates))
     acts = []
     for a in (data.get("actions") or []):
         typ = a.get("type")
@@ -6969,8 +7096,11 @@ def _sanitize_automation(data, aid=None):
                                  "body": str(a.get("body") or "")[:1000]})
         except Exception:
             continue
-    return {"id": aid, "name": name, "enabled": enabled, "last_run": 0,
-            "triggers": trigs, "conditions": conds, "condition_mode": cond_mode, "actions": acts}
+    out = {"id": aid, "name": name, "enabled": enabled, "last_run": 0,
+           "triggers": trigs, "conditions": conds, "condition_mode": cond_mode, "actions": acts}
+    if skip_dates:
+        out["skip_dates"] = skip_dates
+    return out
 
 @app.route("/api/automations")
 def api_automations():
@@ -7006,6 +7136,17 @@ def automation_delete(aid):
         automations[:] = [a for a in automations if a.get("id") != aid]
         _save_automations()
     return jsonify(ok=True)
+
+@app.route("/admin/openingstijden/sync", methods=["POST"])
+def openingstijden_sync():
+    admin_required()
+    _sync_opening_hours()
+    return jsonify(ok=not bool(_oh_state.get("last_error")), state=_oh_state)
+
+@app.route("/api/openingstijden/status")
+def openingstijden_status():
+    admin_required()
+    return jsonify(state=_oh_state, enabled=bool(settings.get("opening_hours_sync_enabled", True)))
 
 @app.route("/admin/automation/toggle/<int:aid>", methods=["POST"])
 def automation_toggle(aid):

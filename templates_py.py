@@ -4517,6 +4517,7 @@ BEHEER_BODY = """
     <div id="amTriggers"></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="am-addbtn" onclick="amAddTrigger()"><span class="mi">schedule</span> Tijd-trigger</button>
+      <button class="am-addbtn" onclick="amAddDateTrigger()"><span class="mi">event</span> Datum-trigger (eenmalig)</button>
       <button class="am-addbtn" onclick="amAddWebhookTrigger()"><span class="mi">webhook</span> Webhook-trigger</button>
     </div>
     <div class="am-sec-h">Voorwaarden <span class="help" style="font-weight:400">(optioneel)</span></div>
@@ -4565,7 +4566,7 @@ function amDaysShort(days){
   return AM_DAYS.filter(function(d){return days.indexOf(d[0])>=0;}).map(function(d){return d[1];}).join(' ');
 }
 function amTrigSummary(a){
-  var s=(a.triggers||[]).map(function(t){ return t.type==='webhook'?'webhook':(t.time+' ('+amDaysShort(t.days)+')'); }).join(' · ')||'geen trigger';
+  var s=(a.triggers||[]).map(function(t){ return t.type==='webhook'?'webhook':(t.dates?(t.time+' ('+t.dates.length+' datum'+(t.dates.length===1?'':'s')+')'):(t.time+' ('+amDaysShort(t.days)+')')); }).join(' · ')||'geen trigger';
   var nc=(a.conditions||[]).length; if(nc) s+=' · '+nc+' voorwaarde'+(nc>1?'n':'');
   return s;
 }
@@ -4668,6 +4669,17 @@ function amRenderTriggers(){
       return '<div class="am-erow"><div class="am-rowic"><span class="mi">webhook</span></div><div class="am-rowbody" style="align-items:center;flex-wrap:wrap;gap:6px">'+inner+
         '</div><button class="am-iconbtn danger" onclick="_amEdit.triggers.splice('+i+',1);amRenderTriggers()"><span class="mi">close</span></button></div>';
     }
+    if(t.dates){
+      var chips=(t.dates||[]).map(function(d,di){
+        return '<span style="display:inline-flex;align-items:center;gap:4px;background:var(--btnh);padding:3px 8px;border-radius:12px;font-size:12px">'+d+
+          '<button class="am-iconbtn" style="width:16px;height:16px;padding:0" onclick="_amEdit.triggers['+i+'].dates.splice('+di+',1);amRenderTriggers()"><span class="mi" style="font-size:14px">close</span></button></span>';
+      }).join('')||'<span class="help">nog geen datum — kies er een &rarr;</span>';
+      return '<div class="am-erow"><div class="am-rowic"><span class="mi">event</span></div><div class="am-rowbody" style="flex-wrap:wrap;gap:6px;align-items:center">'+
+        '<input class="input" type="time" style="max-width:120px" value="'+(t.time||'')+'" onchange="_amEdit.triggers['+i+'].time=this.value">'+
+        '<span class="help">alleen op deze datums:</span>'+chips+
+        '<input class="input am-datein" type="date" data-ti="'+i+'" style="max-width:160px">'+
+        '</div><button class="am-iconbtn danger" onclick="_amEdit.triggers.splice('+i+',1);amRenderTriggers()"><span class="mi">close</span></button></div>';
+    }
     return '<div class="am-erow"><div class="am-rowic"><span class="mi">schedule</span></div><div class="am-rowbody">'+
       '<input class="input" type="time" style="max-width:120px" value="'+(t.time||'')+'" onchange="_amEdit.triggers['+i+'].time=this.value">'+
       '<div class="am-daychips" data-ti="'+i+'">'+amDayChips(t.days||[])+'</div>'+
@@ -4680,9 +4692,15 @@ function amRenderTriggers(){
         var k=arr.indexOf(d); if(k>=0)arr.splice(k,1); else arr.push(d); ch.classList.toggle('on'); };
     });
   });
+  w.querySelectorAll('.am-datein').forEach(function(inp){
+    inp.onchange=function(){ var ti=+inp.dataset.ti; var v=inp.value; if(!v)return;
+      var arr=_amEdit.triggers[ti].dates=_amEdit.triggers[ti].dates||[];
+      if(arr.indexOf(v)<0){arr.push(v);arr.sort();} amRenderTriggers(); };
+  });
 }
 function amCopyHook(i){ var t=_amEdit.triggers[i]; if(!t||!t.token)return; navigator.clipboard.writeText(location.origin+'/hook/automation/'+t.token).then(function(){alert('Webhook-URL gekopieerd');}).catch(function(){}); }
 function amAddTrigger(){ _amEdit.triggers.push({time:'12:00',days:['Mon','Tue','Wed','Thu','Fri','Sat']}); amRenderTriggers(); }
+function amAddDateTrigger(){ _amEdit.triggers.push({time:'17:50',dates:[]}); amRenderTriggers(); }
 function amAddWebhookTrigger(){ _amEdit.triggers.push({type:'webhook',token:''}); amRenderTriggers(); }
 var AM_ATYPES=[
   ['preset_sequence','Preset(s) afspelen','queue_music','Speel één of meer presets in volgorde af (intro vóór de eerste, outro ná de laatste).'],

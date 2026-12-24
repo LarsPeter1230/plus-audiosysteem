@@ -116,7 +116,7 @@ def _save_json(path, obj):
 # State laden
 # ──────────────────────────────────────────────
 SETTINGS_DEFAULTS = {
-    "version": "v7.26.0",
+    "version": "v7.27.0",
     "onboarded": False,           # eerste-keer-wizard doorlopen? (verse install = False)
     "demo_mode": False,           # demo: audio via dit apparaat (laptop), geen winkelhardware
     "eq_spot": [50, 50, 50, 50, 50, 50, 50, 50, 50, 50],   # 10-band Spotify-EQ (0-100, 50=vlak)
@@ -3065,6 +3065,31 @@ _autom_last_key   = {}        # id → "date|hm" (dedup per minuut)
 def _save_automations():
     with _autom_lock: _save_json(AUTOM_JSON, automations)
 
+def _prune_expired_date_triggers():
+    """Datum-triggers ({time,dates}) vervallen vanzelf: datums in het verleden
+    worden opgeschoond en een datum-trigger zonder toekomstige datums verdwijnt.
+    Zo blijft automations.json netjes en komen vorig-jaars feestdagen niet terug."""
+    today = date.today().isoformat()
+    changed = False
+    with _autom_lock:
+        for a in automations:
+            trigs = a.get("triggers") or []
+            new_trigs = []
+            for t in trigs:
+                if isinstance(t, dict) and t.get("dates"):
+                    keep = [d for d in t["dates"] if d >= today]   # ISO-datums → string-sort = chrono
+                    if keep != t["dates"]:
+                        changed = True
+                    if not keep:
+                        changed = True
+                        continue                                   # geen toekomstige datum → trigger weg
+                    t = {**t, "dates": keep}
+                new_trigs.append(t)
+            if new_trigs != trigs:
+                a["triggers"] = new_trigs
+    if changed:
+        _save_automations()
+
 def _new_autom_id():
     with _autom_lock:
         return (max([a.get("id", 0) for a in automations]) + 1) if automations else 1
@@ -3108,6 +3133,7 @@ if automations is None:               # eerste keer → migreren + voorbeelden
     automations = _seed_automations()
     _save_automations()
     _schedules.clear()                # oude scheduler inert maken (schedules.json blijft backup)
+_prune_expired_date_triggers()        # verlopen eenmalige datum-triggers opruimen
 
 def run_preset_sequence(preset_ids, intro=True, outro=True, log_user="Automatisering"):
     """Speel presets vloeiend achter elkaar: intro alleen vóór de eerste, outro
@@ -3259,9 +3285,15 @@ def _process_automations(now_ts, day, now_hm):
     for a in auts:
         if not a.get("enabled", True):
             continue
-        match = any(t.get("type") != "webhook" and t.get("time") == now_hm
-                    and (not t.get("days") or day in t["days"])
-                    for t in (a.get("triggers") or []))
+        today_iso = date.today().isoformat()
+        def _tfire(t):
+            if t.get("type") == "webhook" or t.get("time") != now_hm:
+                return False
+            ds = t.get("dates")
+            if ds:                              # eenmalige datum-trigger: dag-van-week genegeerd
+                return today_iso in ds
+            return (not t.get("days")) or (day in t["days"])
+        match = any(_tfire(t) for t in (a.get("triggers") or []))
         if not match:
             continue
         # Voorwaarden (HA-stijl): alleen doorgaan als ze kloppen.
@@ -6854,6 +6886,20 @@ def _sanitize_automation(data, aid=None):
             continue
         tm = str(t.get("time") or "").strip()
         if not re.match(r"^\d{2}:\d{2}$", tm):
+            continue
+        raw_dates = t.get("dates")
+        if raw_dates:                           # eenmalige datum-trigger (dag-van-week genegeerd)
+            ds = []
+            for d in raw_dates:
+                d = str(d).strip()
+                if re.match(r"^\d{4}-\d{2}-\d{2}$", d):
+                    try:
+                        date.fromisoformat(d); ds.append(d)
+                    except Exception:
+                        pass
+            ds = sorted(set(ds))
+            if ds:
+                trigs.append({"time": tm, "dates": ds})
             continue
         trigs.append({"time": tm, "days": [d for d in (t.get("days") or []) if d in _DAY_ORDER]})
     conds = []

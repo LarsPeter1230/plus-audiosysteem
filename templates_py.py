@@ -687,10 +687,17 @@ body{background:#fff!important}
 .plus-eye svg{width:24px;height:24px;fill:currentColor}
 .plus-btn-primary{display:flex;align-items:center;justify-content:center;width:100%;height:48px;background:var(--red);color:var(--on-primary);border:none;border-radius:var(--btn-radius);font-family:var(--font);font-size:16px;font-weight:400;line-height:20px;cursor:pointer;transition:background .18s}
 .plus-btn-primary:hover{background:var(--red-dark)}
-#socialButtons{margin-top:20px;display:flex;flex-direction:column;gap:12px}
-.plus-btn-sso{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;padding:12px 16px;background:#fff;color:var(--green-dark);border:1px solid var(--green-dark);border-radius:var(--btn-radius);font-family:var(--font);font-size:16px;font-weight:600;text-decoration:none;cursor:pointer;transition:background .15s}
-.plus-btn-sso:hover{background:var(--gold-dim)}
-.plus-btn-sso svg{width:20px;height:20px;fill:currentColor;flex-shrink:0}
+#socialButtons{margin-top:8px;display:flex;flex-direction:column;gap:12px}
+/* SSO is nu de standaard-inlogmethode → prominente, gevulde hoofdknop */
+.plus-btn-sso{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;padding:12px 16px;background:var(--red);color:var(--on-primary);border:none;border-radius:var(--btn-radius);font-family:var(--font);font-size:16px;font-weight:700;text-decoration:none;cursor:pointer;transition:background .18s}
+.plus-btn-sso:hover{background:var(--red-dark)}
+.plus-btn-sso svg{width:22px;height:22px;fill:currentColor;flex-shrink:0}
+/* kleine link om het verborgen lokale formulier te tonen */
+.plus-local-toggle{display:inline-block;margin-top:24px;background:none;border:none;padding:4px 0;color:var(--green-dark);font-family:var(--font);font-size:14px;font-weight:600;text-decoration:underline;cursor:pointer}
+.plus-local-toggle:hover{color:var(--red-dark)}
+.plus-local{margin-top:20px}
+.plus-local.is-hidden{display:none}
+.plus-local-head{color:#333;font-size:14px;font-weight:700;margin:0 0 16px;padding-top:20px;border-top:1px solid #e7e9e3}
 .plus-secure{display:flex;align-items:flex-start;gap:6px;color:#999;font-size:14px;line-height:16px;margin-top:44px}
 .plus-secure svg{width:16px;height:16px;fill:#999;flex-shrink:0;margin-top:-1px}
 .plus-login .alert{margin-bottom:20px}
@@ -713,26 +720,7 @@ body{background:#fff!important}
       {% if error %}<div class="alert alert-err">{{ error }}</div>{% endif %}
       {% if warn  %}<div class="alert alert-warn">{{ warn }}</div>{% endif %}
 
-      <form method="post" action="{{ url_for('login_post') }}" autocomplete="on">
-        <div class="plus-field">
-          <input id="username" name="username" type="text" autocomplete="username"
-                 value="{{ prefill }}" placeholder=" " required autofocus>
-          <label for="username">Gebruikersnaam</label>
-        </div>
-
-        <div class="plus-field">
-          <input id="password" name="password" type="password"
-                 autocomplete="current-password" placeholder=" " required>
-          <label for="password">Wachtwoord</label>
-          <button type="button" class="plus-eye" id="pwToggle" title="Wachtwoord tonen"
-                  aria-label="Wachtwoord tonen" onclick="togglePw()">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5Z"/></svg>
-          </button>
-        </div>
-
-        <button type="submit" class="plus-btn-primary">Inloggen</button>
-      </form>
-
+      {# ── Standaard: inloggen met SSO (bv. PLUS SSO) ── #}
       {% if oidc_providers %}
       <div id="socialButtons">
         {% for p in oidc_providers %}
@@ -742,7 +730,35 @@ body{background:#fff!important}
         </a>
         {% endfor %}
       </div>
+
+      {# Lokaal inloggen verborgen achter een link; opengeklapt bij een foutmelding (noodingang) #}
+      <button type="button" class="plus-local-toggle" id="localToggle"
+              onclick="showLocal()"{% if error %} style="display:none"{% endif %}>Inloggen met een lokaal account</button>
       {% endif %}
+
+      {# Zonder SSO staat het lokale formulier gewoon open (anders is inloggen onmogelijk) #}
+      <div id="localLogin" class="plus-local{% if oidc_providers and not error %} is-hidden{% endif %}">
+        {% if oidc_providers %}<p class="plus-local-head">Lokaal account</p>{% endif %}
+        <form method="post" action="{{ url_for('login_post') }}" autocomplete="on">
+          <div class="plus-field">
+            <input id="username" name="username" type="text" autocomplete="username"
+                   value="{{ prefill }}" placeholder=" " required{% if not oidc_providers %} autofocus{% endif %}>
+            <label for="username">Gebruikersnaam</label>
+          </div>
+
+          <div class="plus-field">
+            <input id="password" name="password" type="password"
+                   autocomplete="current-password" placeholder=" " required>
+            <label for="password">Wachtwoord</label>
+            <button type="button" class="plus-eye" id="pwToggle" title="Wachtwoord tonen"
+                    aria-label="Wachtwoord tonen" onclick="togglePw()">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,4.5C7,4.5 2.73,7.61 1,12C2.73,16.39 7,19.5 12,19.5C17,19.5 21.27,16.39 23,12C21.27,7.61 17,4.5 12,4.5Z"/></svg>
+            </button>
+          </div>
+
+          <button type="submit" class="plus-btn-primary">Inloggen</button>
+        </form>
+      </div>
 
       <p class="plus-secure parent_secure_place">
         <svg viewBox="0 0 16 16" aria-hidden="true"><g fill-rule="evenodd"><path d="M12.67 7.333H2.997c-.915 0-1.663.612-1.663 1.362v5.943c0 .75.748 1.362 1.663 1.362h9.675c.915 0 1.662-.612 1.662-1.362V8.695c0-.75-.747-1.362-1.662-1.362zm-9.593.8h9.513c.408 0 .743.275.743.61v5.848c0 .334-.335.609-.743.609H3.077c-.408 0-.744-.275-.744-.61V8.744c0-.335.336-.61.744-.61z" fill-rule="nonzero"/><path d="M7.74.633c2.914 0 4.536 2.219 4.862 6.428l.017.24-.998.065c-.253-3.902-1.546-5.733-3.882-5.733-2.275 0-3.457 1.741-3.545 5.475l-.004.231-1-.011C3.24 2.954 4.755.633 7.74.633z" fill-rule="nonzero"/><path d="M8 9.333a1.333 1.333 0 0 1 .645 2.501.622.622 0 0 1 .022.166v1.333a.667.667 0 1 1-1.334 0V12c0-.058.008-.114.022-.168A1.333 1.333 0 0 1 8 9.333z"/></g></svg>
@@ -753,29 +769,16 @@ body{background:#fff!important}
   </div>
 </div>
 
-{% if oidc_providers %}
-<div id="loginNotice" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(17,40,20,.55);z-index:9999;padding:20px">
-  <div style="width:min(430px,94vw);background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.30);padding:26px 24px;border-top:5px solid var(--red)">
-    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
-      <span class="material-symbols-outlined" style="font-size:30px;color:var(--red)">info</span>
-      <div style="font-weight:800;font-size:18px;color:var(--green-dark)">Let op</div>
-    </div>
-    <p style="color:var(--fg2);line-height:1.55;margin:0 0 10px">De meeste gebruikers loggen in met <strong>SSO</strong>. Deze inlogmethode (gebruikersnaam &amp; wachtwoord) is bedoeld voor <strong>lokale accounts</strong>.</p>
-    <p style="color:var(--fg2);line-height:1.55;margin:0 0 20px">Weet je niet zeker welke je moet kiezen? Vraag dit na bij de&nbsp;winkelondernemer.</p>
-    <button type="button" onclick="document.getElementById('loginNotice').style.display='none'"
-            style="display:block;width:100%;height:48px;background:var(--red);color:#fff;border:none;border-radius:24px 24px 24px 4px;font-weight:700;font-size:15px;cursor:pointer">Begrepen</button>
-  </div>
-</div>
 <script>
-(function(){
-  var u=document.getElementById('username'); if(!u) return;
-  var shown=false;
-  u.addEventListener('input',function(){
-    if(!shown && (u.value||'').length>=1){ shown=true; document.getElementById('loginNotice').style.display='flex'; }
-  });
-})();
+/* Toont het verborgen lokale inlogformulier (noodingang) en verbergt de link. */
+function showLocal(){
+  var box=document.getElementById('localLogin');
+  var tog=document.getElementById('localToggle');
+  if(box) box.classList.remove('is-hidden');
+  if(tog) tog.style.display='none';
+  var u=document.getElementById('username'); if(u) u.focus();
+}
 </script>
-{% endif %}
 
 <script>
 function togglePw(){
